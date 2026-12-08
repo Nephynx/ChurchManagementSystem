@@ -73,7 +73,7 @@ public class LoginModel : PageModel
             ErrorMessage = "Sign-in is temporarily unavailable. Please try again later.";
             return Page();
         }
-        if (await UserCountAsync() == 0 && !IsDemoDeployment)
+        if (await UserCountAsync() == 0 && !DemoAccountsEnabled)
             return RedirectToPage("/Account/SetupAdmin");
 
         await LoadDemoAccountsAsync();
@@ -252,7 +252,7 @@ public class LoginModel : PageModel
     private async Task LoadDemoAccountsAsync()
     {
         var isDevelopment = _environment.IsDevelopment();
-        var demoAccountsEnabled = isDevelopment || IsDemoDeployment;
+        var demoAccountsEnabled = isDevelopment || DemoAccountsEnabled;
 
         if (!demoAccountsEnabled || (isDevelopment && await UserCountAsync() == 0))
             return;
@@ -322,7 +322,8 @@ public class LoginModel : PageModel
 
         // Only show account shortcuts on a developer machine or isolated demo.
         // Production usernames should not be enumerable from the public login page.
-        if (!_environment.IsDevelopment() && !IsDemoDeployment)
+        if (!_environment.IsDevelopment()
+            && (!_environment.IsEnvironment("Demo") || !DemoAccountsEnabled))
             return;
 
         await using var connection = new MySqlConnection(ConnectionString);
@@ -355,11 +356,10 @@ public class LoginModel : PageModel
         return $"DemoPassword@{roleName}1";
     }
 
-    private bool IsDemoDeployment =>
-        _environment.IsEnvironment("Demo")
-        && _configuration.GetValue<bool>("DemoAccounts:Enabled");
+    private bool DemoAccountsEnabled =>
+        _configuration.GetValue<bool>("DemoAccounts:Enabled");
 
-    private bool IsDemoAccessEnabled => _environment.IsDevelopment() || IsDemoDeployment;
+    private bool IsDemoAccessEnabled => _environment.IsDevelopment() || DemoAccountsEnabled;
 
     private string ConnectionString => _configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException("DefaultConnection was not found.");

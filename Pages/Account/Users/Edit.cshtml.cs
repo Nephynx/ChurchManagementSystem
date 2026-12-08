@@ -47,8 +47,7 @@ public class EditModel : PageModel
 
     private bool PreserveDemoAccounts =>
         _environment.IsDevelopment()
-        || (_environment.IsEnvironment("Demo")
-            && _configuration.GetValue<bool>("DemoAccounts:Enabled"));
+        || _configuration.GetValue<bool>("DemoAccounts:Enabled");
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
