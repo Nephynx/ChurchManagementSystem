@@ -1,23 +1,32 @@
 
+# Build stage
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
+# Copy project file
 COPY ["ChurchOrganizationSystem.csproj", "./"]
+
+# Restore dependencies
 RUN dotnet restore "ChurchOrganizationSystem.csproj"
 
+# Copy remaining files
 COPY . .
+
+# Publish application
 RUN dotnet publish "ChurchOrganizationSystem.csproj" \
     -c Release \
     -o /app/publish \
-    --no-restore \
     /p:UseAppHost=false
 
+# Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
 COPY --from=build /app/publish .
 
-ENV ASPNETCORE_HTTP_PORTS=8080
-EXPOSE 8080
+# Render web service port
+ENV ASPNETCORE_URLS=http://+:10000
+
+EXPOSE 10000
 
 ENTRYPOINT ["dotnet", "ChurchOrganizationSystem.dll"]
