@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Hosting;
 using MySqlConnector;
 using ChurchOrganizationSystem.Services;
 
@@ -11,15 +10,12 @@ public class SetupAdminModel : PageModel
 {
     private readonly IConfiguration _configuration;
     private readonly AuditService _audit;
-    private readonly IWebHostEnvironment _environment;
     public SetupAdminModel(
         IConfiguration configuration,
-        AuditService audit,
-        IWebHostEnvironment environment)
+        AuditService audit)
     {
         _configuration = configuration;
         _audit = audit;
-        _environment = environment;
     }
 
     [BindProperty] public string FullName { get; set; } = "";
@@ -30,7 +26,7 @@ public class SetupAdminModel : PageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        if (IsDemoDeployment) return RedirectToPage("Login");
+        if (DemoAccountsEnabled) return RedirectToPage("Login");
 
         SetupAvailable = await UserCountAsync() == 0;
         if (!SetupAvailable) return RedirectToPage("Login");
@@ -39,7 +35,7 @@ public class SetupAdminModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        if (IsDemoDeployment) return RedirectToPage("Login");
+        if (DemoAccountsEnabled) return RedirectToPage("Login");
 
         SetupAvailable = await UserCountAsync() == 0;
         if (!SetupAvailable) return RedirectToPage("Login");
@@ -87,9 +83,8 @@ public class SetupAdminModel : PageModel
     private string ConnectionString => _configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException("DefaultConnection was not found.");
 
-    private bool IsDemoDeployment =>
-        _environment.IsEnvironment("Demo")
-        && _configuration.GetValue<bool>("DemoAccounts:Enabled");
+    private bool DemoAccountsEnabled =>
+        _configuration.GetValue<bool>("DemoAccounts:Enabled");
 
     private async Task<int> UserCountAsync()
     {

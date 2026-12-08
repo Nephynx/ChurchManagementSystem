@@ -45,8 +45,7 @@ public class UsersModel : PageModel
     public List<UserAccountRow> Users { get; set; } = [];
     public bool PreserveDemoAccounts =>
         _environment.IsDevelopment()
-        || (_environment.IsEnvironment("Demo")
-            && _configuration.GetValue<bool>("DemoAccounts:Enabled"));
+        || _configuration.GetValue<bool>("DemoAccounts:Enabled");
     [BindProperty] public string FullName { get; set; } = "";
     [BindProperty] public string Username { get; set; } = "";
     [BindProperty] public string Password { get; set; } = "";
