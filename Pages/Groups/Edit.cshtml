@@ -1,0 +1,66 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Groups.EditModel
+
+@{
+    ViewData["Title"] = "Edit Group";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_GroupsNavigation.cshtml")
+
+<h2 class="h4">Edit Group</h2>
+<p class="text-muted">Update the group's details below.</p>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" asp-for="GroupId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="GroupName" class="form-label">
+                    Group Name *
+                </label>
+                <input asp-for="GroupName" class="form-control"
+                       maxlength="100" required />
+                <span asp-validation-for="GroupName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">
+                    Description
+                </label>
+                <textarea asp-for="Description" class="form-control"
+                          maxlength="255" rows="3"></textarea>
+                <span asp-validation-for="Description"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LeaderName" class="form-label">
+                    Group Leader
+                </label>
+                <select asp-for="LeaderName"
+                        asp-items="Model.MemberOptions"
+                        class="form-select">
+                    <option value="">-- Select a member --</option>
+                </select>
+                <span asp-validation-for="LeaderName"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+            <a asp-page="/Groups/Index" asp-route-view="view"
+               class="btn btn-secondary">Back to Groups</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

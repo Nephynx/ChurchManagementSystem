@@ -1,0 +1,174 @@
+@page
+@model ChurchOrganizationSystem.Pages.Contributions.IndexModel
+
+@{
+    ViewData["Title"] = "Contributions";
+}
+
+<partial name="_ContributionsNavigation" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Contribution Management</h2>
+        <p class="text-muted">Manage church contribution records.</p>
+    </div>
+
+    <div class="d-flex flex-nowrap justify-content-end gap-2 ms-auto">
+        <a asp-page="./Index" asp-page-handler="ExportCsv" asp-route-SearchTerm="@Model.SearchTerm"
+           asp-route-SelectedType="@Model.SelectedType"
+           asp-route-PaymentMethod="@Model.PaymentMethod"
+           asp-route-StartDate="@Model.StartDate?.ToString("yyyy-MM-dd")"
+           asp-route-EndDate="@Model.EndDate?.ToString("yyyy-MM-dd")" class="btn btn-primary">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            Export CSV
+        </a>
+    </div>
+</div>
+
+<form method="get" class="card card-body mb-3">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input asp-for="SearchTerm" class="form-control" placeholder="Receipt number or member..." />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Contribution Type</label>
+                <select asp-for="SelectedType" asp-items="Model.ContributionTypes" class="form-select">
+                    <option value="">All Types</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label asp-for="PaymentMethod" class="form-label">Payment Method</label>
+                <select asp-for="PaymentMethod" class="form-select">
+                    <option value="">All Methods</option>
+                    <option>Cash</option><option>Bank Transfer</option><option>Check</option>
+                    <option>E-Wallet</option><option>GCash</option><option>Other</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">From Date</label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">To Date</label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+            </div>
+
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    Filter
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a asp-page="./Index" class="btn btn-outline-secondary btn-sm">
+                Clear Filters
+            </a>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Filtered Contributions</h6>
+                    <h3>@Model.TotalRecords</h3>
+                </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Contribution Amount</h6>
+                    <h3>@CurrencyFormat.PhilippinePeso(Model.FilteredTotal)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (Model.Contributions.Count == 0)
+            {
+                <div class="alert alert-info mb-0">No contribution records match these filters.</div>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var item in Model.Contributions)
+                    {
+                        <article class="border rounded-3 p-3 bg-white">
+                            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <h3 class="h5 mb-0 text-break">@item.MemberName</h3>
+                                        <span class="badge bg-light text-dark border">@item.ReceiptNumber</span>
+                                        <strong class="ms-lg-auto">@CurrencyFormat.PhilippinePeso(item.Amount)</strong>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-3 small">
+                                        <span><span class="text-muted">Type:</span> @item.TypeName</span>
+                                        <span><span class="text-muted">Date:</span> @item.ContributionDate.ToString("MMM dd, yyyy")</span>
+                                        <span><span class="text-muted">Payment:</span> @item.PaymentMethod</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 align-self-start flex-shrink-0">
+                                    <a asp-page="/Contributions/Receipt" asp-route-id="@item.ContributionId"
+                                       class="btn btn-sm btn-outline-secondary" title="Print receipt">
+                                        Receipt
+                                    </a>
+                                    <a asp-page="./Edit" asp-route-id="@item.ContributionId"
+                                       class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@item.ContributionId"
+                                          onsubmit="return confirm('Are you sure you want to delete this contribution?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="text-muted">
+                        Page @Model.PageNumber of @Model.TotalPages
+                        (@Model.TotalRecords records)
+                    </span>
+
+                    <div class="d-flex gap-2">
+                        @if (Model.PageNumber > 1)
+                        {
+                            <a asp-page="./Index" asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-SelectedType="@Model.SelectedType"
+                               asp-route-PaymentMethod="@Model.PaymentMethod"
+                               asp-route-StartDate="@Model.StartDate?.ToString("yyyy-MM-dd")"
+                               asp-route-EndDate="@Model.EndDate?.ToString("yyyy-MM-dd")"
+                               asp-route-PageNumber="@(Model.PageNumber - 1)" class="btn btn-outline-primary">
+                                Previous
+                            </a>
+                        }
+
+                        @if (Model.PageNumber < Model.TotalPages)
+                        {
+                            <a asp-page="./Index" asp-route-SearchTerm="@Model.SearchTerm"
+                               asp-route-SelectedType="@Model.SelectedType"
+                               asp-route-PaymentMethod="@Model.PaymentMethod"
+                               asp-route-StartDate="@Model.StartDate?.ToString("yyyy-MM-dd")"
+                               asp-route-EndDate="@Model.EndDate?.ToString("yyyy-MM-dd")"
+                               asp-route-PageNumber="@(Model.PageNumber + 1)" class="btn btn-outline-primary">
+                                Next
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

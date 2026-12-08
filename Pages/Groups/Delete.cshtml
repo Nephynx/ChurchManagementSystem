@@ -1,0 +1,38 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Groups.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Group";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_GroupsNavigation.cshtml")
+
+<h2 class="h4">Delete Group</h2>
+
+<div class="card border-danger">
+    <div class="card-body">
+        <h4>Are you sure you want to delete this group?</h4>
+
+        <p>
+            Group: <strong>@Model.GroupName</strong>
+        </p>
+
+        <p>
+            Members currently assigned: <strong>@Model.MemberCount</strong>
+        </p>
+
+        <div class="alert alert-warning">
+            Deleting this group removes its membership assignments.
+            It does not delete the member records themselves.
+        </div>
+
+        <form method="post">
+            <button type="submit" class="btn btn-danger">
+                Yes, Delete Group
+            </button>
+            <a asp-page="/Groups/Index" asp-route-view="view"
+               class="btn btn-secondary">Back to Groups</a>
+        </form>
+    </div>
+</div>

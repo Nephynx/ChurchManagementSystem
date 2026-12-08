@@ -1,0 +1,41 @@
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.ContributionTypes.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Contribution Type";
+}
+
+<partial name="_ContributionsNavigation" />
+
+<h2>Delete Contribution Type</h2>
+
+@if (Model.ContributionCount > 0)
+{
+    <div class="alert alert-warning">
+        This contribution type is used by <strong>@Model.ContributionCount</strong>
+        contribution@(Model.ContributionCount == 1 ? "" : "s") and cannot be deleted.
+        You can deactivate it instead.
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        <strong>Warning:</strong> This action cannot be undone.
+    </div>
+}
+
+<div class="mb-3">
+    <h4>@Model.TypeName</h4>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="text-muted mb-0">@Model.Description</p>
+    }
+</div>
+
+<form method="post" asp-route-id="@Model.ContributionTypeId">
+    <button type="submit"
+            class="btn btn-danger"
+            disabled="@(Model.ContributionCount > 0)">
+        Confirm Delete
+    </button>
+</form>

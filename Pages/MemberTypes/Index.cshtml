@@ -1,0 +1,63 @@
+@page
+@model ChurchOrganizationSystem.Pages.MemberTypes.IndexModel
+@{
+    ViewData["Title"] = "Member Types";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_MembersNavigation.cshtml")
+
+<h2 class="h4 mb-3">Member Types</h2>
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+<form method="post" asp-page-handler="Create" class="row g-2 align-items-end mb-4">
+    <div class="col-md-3"><label asp-for="Name" class="form-label">Type name</label><input asp-for="Name" class="form-control" maxlength="100" required /></div>
+    <div class="col-md-6"><label asp-for="Description" class="form-label">Description</label><input asp-for="Description" class="form-control" maxlength="255" /></div>
+    <div class="col-md-3"><button class="btn btn-primary" type="submit">Add Type</button></div>
+</form>
+
+@if (Model.Types.Count == 0)
+{
+    <div class="alert alert-info">No member types have been added yet.</div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var item in Model.Types)
+        {
+            <article class="card">
+                <div class="card-body">
+                    <form method="post" class="row g-3 align-items-end">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <div class="col-12 col-md-4">
+                            <label for="member-type-name-@item.Id" class="form-label">Type name</label>
+                            <input id="member-type-name-@item.Id" name="name" value="@item.Name"
+                                   class="form-control" maxlength="100" required />
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label for="member-type-description-@item.Id" class="form-label">Description</label>
+                            <input id="member-type-description-@item.Id" name="description"
+                                   value="@item.Description" class="form-control" maxlength="255" />
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-primary" asp-page-handler="Update">Save</button>
+                                    <button class="btn btn-sm btn-outline-secondary" asp-page-handler="Toggle">
+                                        @(item.IsActive ? "Disable" : "Enable")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+}

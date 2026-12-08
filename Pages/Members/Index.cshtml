@@ -1,0 +1,108 @@
+
+@page
+@model ChurchOrganizationSystem.Pages.Members.IndexModel
+
+@{
+    ViewData["Title"] = "Members";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_MembersNavigation.cshtml")
+
+@if (TempData["MemberMessage"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-danger">
+        @Model.ErrorMessage
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Registered members</h2>
+                <span class="badge rounded-pill bg-light text-dark border">
+                    @Model.Members.Count @(Model.Members.Count == 1 ? "member" : "members")
+                </span>
+            </div>
+
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text"
+               name="SearchTerm"
+               value="@Model.SearchTerm"
+               class="form-control"
+               placeholder="Search by number, name, or contact." />
+    </div>
+
+    <div class="col-md-3">
+        <select asp-for="StatusFilter" class="form-select">
+            <option value="">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+        </select>
+    </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Search
+                    </button>
+
+                    <a asp-page="/Members/Index"
+                    class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+                </div>
+            </form>
+
+            @if (Model.Members.Count == 0)
+            {
+                <div class="alert alert-info mb-0">No members match these filters.</div>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var member in Model.Members)
+                    {
+                        <article class="border rounded-3 p-3 bg-white">
+                            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <h3 class="h5 mb-0 text-break">
+                                            @member.FirstName
+                                            @if (!string.IsNullOrWhiteSpace(member.MiddleName))
+                                            {
+                                                <text> @member.MiddleName</text>
+                                            }
+                                            @member.LastName
+                                        </h3>
+                                        <span class="badge @(member.MembershipStatus == "Active" ? "bg-success" : "bg-secondary")">
+                                            @member.MembershipStatus
+                                        </span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-3 small">
+                                        <span><span class="text-muted">Member No:</span> @member.MembershipNumber</span>
+                                        <span><span class="text-muted">Type:</span> @(member.MemberTypeName ?? "—")</span>
+                                        <span><span class="text-muted">Contact:</span> @(member.ContactNumber ?? "—")</span>
+                                        <span class="text-break"><span class="text-muted">Email:</span> @(member.Email ?? "—")</span>
+                                        <span><span class="text-muted">Joined:</span> @member.DateJoined.ToString("MMM dd, yyyy")</span>
+                                    </div>
+                                </div>
+                                <a asp-page="/Members/Details"
+                                   asp-route-id="@member.MemberId"
+                                   class="btn btn-sm btn-outline-primary align-self-start flex-shrink-0">
+                                    View Profile
+                                </a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}

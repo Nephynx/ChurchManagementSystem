@@ -1,0 +1,85 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Announcements.EditModel
+
+@{
+    ViewData["Title"] = "Edit Notice";
+}
+
+<partial name="_AnnouncementsNavigation" />
+
+<h2>Edit Notice</h2>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" asp-route-id="@Model.AnnouncementId">
+            <input type="hidden" asp-for="AnnouncementId" />
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label">Title *</label>
+                <input asp-for="Title" class="form-control"
+                       maxlength="200" required />
+                <span asp-validation-for="Title"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AnnouncementContent" class="form-label">
+                    Notice Content *
+                </label>
+                <textarea asp-for="AnnouncementContent" class="form-control"
+                          rows="7" required></textarea>
+                <span asp-validation-for="AnnouncementContent"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Author" class="form-label">
+                        Author
+                    </label>
+                    <select asp-for="Author" asp-items="Model.MemberOptions"
+                            class="form-select">
+                        <option value="">-- Select a member --</option>
+                    </select>
+                    <span asp-validation-for="Author"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Status" class="form-label">
+                        Status
+                    </label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="Draft">Draft</option>
+                        <option value="Published">Published</option>
+                        <option value="Archived">Archived</option>
+                    </select>
+                    <div class="form-text">
+                        Publishing now notifies all active accounts. Editing an already published notice or scheduling a future notice does not send another notification.
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="PublishDate" class="form-label">
+                        Publication Date
+                    </label>
+                    <input asp-for="PublishDate" type="datetime-local"
+                           class="form-control" />
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

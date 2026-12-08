@@ -1,0 +1,86 @@
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Groups.DetailsModel
+
+@{
+    ViewData["Title"] = "Group Details";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_GroupsNavigation.cshtml")
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+    <div>
+        <h2 class="h4">@Model.GroupName</h2>
+        <p class="text-muted mb-0">Complete group information and assigned members.</p>
+    </div>
+    <a asp-page="/Groups/Index" asp-route-view="view"
+       asp-route-groupId="@Model.GroupId"
+       class="btn btn-secondary text-nowrap">Back to Groups</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="group-info-label">Group leader</div>
+                <div class="fw-semibold">
+                    @(string.IsNullOrWhiteSpace(Model.LeaderName)
+                        ? "Not assigned"
+                        : Model.LeaderName)
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="group-info-label">Assigned members</div>
+                <div class="fw-semibold">@Model.Members.Count</div>
+            </div>
+            <div class="col-md-4">
+                <div class="group-info-label">Group ID</div>
+                <div class="fw-semibold">@Model.GroupId</div>
+            </div>
+            <div class="col-12 group-description">
+                <div class="group-info-label">Description</div>
+                <div>
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "No description provided."
+                        : Model.Description)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="card" aria-labelledby="groupMembersHeading">
+    <div class="card-header d-flex flex-wrap justify-content-between
+                align-items-center gap-2">
+        <h2 id="groupMembersHeading" class="h5 mb-0">Assigned members</h2>
+    </div>
+    @if (Model.Members.Count == 0)
+    {
+        <div class="card-body text-muted">
+            No members are currently assigned to this group.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Membership Number</th>
+                        <th scope="col">Member Name</th>
+                        <th scope="col">Contact Number</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model.Members)
+                    {
+                        <tr>
+                            <td>@member.MembershipNumber</td>
+                            <td>@member.FullName</td>
+                            <td>@(member.ContactNumber ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

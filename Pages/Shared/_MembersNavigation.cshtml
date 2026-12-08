@@ -1,0 +1,42 @@
+@{
+    var path = Context.Request.Path;
+    var isRegistrationPage = path.StartsWithSegments("/Members/Create");
+    var isMemberTypesPage = path.StartsWithSegments("/MemberTypes");
+    var isMembersPage = !isRegistrationPage && !isMemberTypesPage;
+    var memberId = Context.Request.RouteValues.TryGetValue("id", out var routeId)
+        ? Convert.ToString(routeId)
+        : null;
+    var isEditMemberPage = path.StartsWithSegments("/Members/Edit");
+}
+
+<div class="members-section-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Members</h1>
+        <p class="text-muted mb-0">View and maintain organization members.</p>
+    </div>
+    <nav class="members-section-nav d-flex flex-wrap gap-2" aria-label="Member pages">
+        <a asp-page="/Members/Index"
+           class="btn @(isMembersPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isMembersPage ? "page" : null)">
+            View Members
+        </a>
+        @if (int.TryParse(memberId, out var parsedMemberId))
+        {
+            <a asp-page="/Members/Edit" asp-route-id="@parsedMemberId"
+               class="btn @(isEditMemberPage ? "btn-primary" : "btn-outline-primary")"
+               aria-current="@(isEditMemberPage ? "page" : null)">
+                Edit Member
+            </a>
+        }
+        <a asp-page="/Members/Create"
+           class="btn @(isRegistrationPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isRegistrationPage ? "page" : null)">
+            Register Member
+        </a>
+        <a asp-page="/MemberTypes/Index"
+           class="btn @(isMemberTypesPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isMemberTypesPage ? "page" : null)">
+            Member Types
+        </a>
+    </nav>
+</div>

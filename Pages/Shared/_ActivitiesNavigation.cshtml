@@ -1,0 +1,35 @@
+@{
+    var path = Context.Request.Path;
+    var canManageActivities = User.IsInRole("Admin")
+        || User.IsInRole("Activity Coordinator");
+    var isCreatePage = path.StartsWithSegments("/Activities/Create");
+    var isActivityTypePage = path.StartsWithSegments("/ActivityTypes");
+    var isViewPage = !isCreatePage && !isActivityTypePage;
+}
+
+<div class="groups-section-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Activities</h1>
+        <p class="text-muted mb-0">View activities, create schedules, and manage activity types.</p>
+    </div>
+    <nav class="groups-section-nav d-flex flex-wrap gap-2" aria-label="Activity pages">
+        <a asp-page="/Activities/Index"
+           class="btn @(isViewPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isViewPage ? "page" : null)">
+            View Activities
+        </a>
+        @if (canManageActivities)
+        {
+            <a asp-page="/Activities/Create"
+               class="btn @(isCreatePage ? "btn-primary" : "btn-outline-primary")"
+               aria-current="@(isCreatePage ? "page" : null)">
+                Create Activity
+            </a>
+            <a asp-page="/ActivityTypes/Index"
+               class="btn @(isActivityTypePage ? "btn-primary" : "btn-outline-primary")"
+               aria-current="@(isActivityTypePage ? "page" : null)">
+                Activity Types
+            </a>
+        }
+    </nav>
+</div>

@@ -1,0 +1,46 @@
+@{
+    var path = Context.Request.Path;
+    var isCreatePage = path.StartsWithSegments("/Contributions/Create");
+    var isTypesRoute = path.StartsWithSegments("/ContributionTypes");
+    var isAddTypePage = isTypesRoute
+        && Context.Request.Query["view"] == "add";
+    var isContributionTypesPage = isTypesRoute && !isAddTypePage;
+    var isViewPage = !isCreatePage && !isContributionTypesPage;
+    isViewPage = isViewPage && !isAddTypePage;
+    var canManageContributions = User.IsInRole("Admin")
+        || User.IsInRole("Finance Officer");
+}
+
+<div class="groups-section-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Contributions</h1>
+        <p class="text-muted mb-0">View contribution records and manage contribution types.</p>
+    </div>
+    <nav class="groups-section-nav d-flex flex-wrap gap-2" aria-label="Contribution pages">
+        <a asp-page="/Contributions/Index"
+           class="btn @(isViewPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isViewPage ? "page" : null)">
+            View Contributions
+        </a>
+        @if (canManageContributions)
+        {
+            <a asp-page="/Contributions/Create"
+               class="btn @(isCreatePage ? "btn-primary" : "btn-outline-primary")"
+               aria-current="@(isCreatePage ? "page" : null)">
+                Add Contribution
+            </a>
+            <a asp-page="/ContributionTypes/Index"
+               asp-route-view="view"
+               class="btn @(isContributionTypesPage ? "btn-primary" : "btn-outline-primary")"
+               aria-current="@(isContributionTypesPage ? "page" : null)">
+                View Contribution Types
+            </a>
+            <a asp-page="/ContributionTypes/Index"
+               asp-route-view="add"
+               class="btn @(isAddTypePage ? "btn-primary" : "btn-outline-primary")"
+               aria-current="@(isAddTypePage ? "page" : null)">
+                Add Contribution Type
+            </a>
+        }
+    </nav>
+</div>

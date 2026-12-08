@@ -1,0 +1,1121 @@
+
+@page
+@model ChurchOrganizationSystem.Pages.Reports.IndexModel
+
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <h1>Reports</h1>
+        <p class="text-muted mb-0">
+            Review membership, organization, contribution, activity, attendance, and event reports in one place.
+        </p>
+        <p class="print-only small text-muted mb-0">
+            Generated @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")
+        </p>
+    </div>
+    <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+        Print / Save section as PDF
+    </button>
+</div>
+
+<nav class="d-flex flex-wrap gap-2 mb-4 no-print" aria-label="Report sections">
+    @if (Model.CanViewOrganizationSummary)
+    {
+        <a asp-page="/Reports/Index" asp-route-section="overview"
+           class="btn @(Model.Section == "overview" ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.Section == "overview" ? "page" : null)">
+            Organization Summary
+        </a>
+    }
+    @if (Model.CanViewMembershipReport)
+    {
+        <a asp-page="/Reports/Index" asp-route-section="members"
+           class="btn @(Model.Section == "members" ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.Section == "members" ? "page" : null)">
+            Membership Report
+        </a>
+    }
+    @if (Model.CanViewContributionsReport)
+    {
+        <a asp-page="/Reports/Index" asp-route-section="contributions"
+           class="btn @(Model.Section == "contributions" ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.Section == "contributions" ? "page" : null)">
+            Contributions
+        </a>
+    }
+    @if (Model.CanViewActivitiesReport)
+    {
+        <a asp-page="/Reports/Index" asp-route-section="activities"
+           class="btn @(Model.Section == "activities" ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.Section == "activities" ? "page" : null)">
+            Activity Report
+        </a>
+    }
+    @if (Model.CanViewAttendanceReport)
+    {
+        <a asp-page="/Reports/Index" asp-route-section="attendance"
+           class="btn @(Model.Section == "attendance" ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.Section == "attendance" ? "page" : null)">
+            Attendance Report
+        </a>
+    }
+    @if (Model.CanViewEventsReport)
+    {
+        <a asp-page="/Reports/Index" asp-route-section="events"
+           class="btn @(Model.Section == "events" ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.Section == "events" ? "page" : null)">
+            Event Report
+        </a>
+    }
+</nav>
+
+@if (Model.Section == "members")
+{
+    <div class="mb-3">
+        <h2 class="h4 mb-1">Membership Report</h2>
+        <p class="text-muted mb-0">Review member totals, new registrations, member types, and group assignments.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body"><div class="text-muted">Total Members</div><strong class="fs-4">@Model.TotalMembers</strong></div></div></div>
+        <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body"><div class="text-muted">Active Members</div><strong class="fs-4 text-success">@Model.ActiveMembers</strong></div></div></div>
+        <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body"><div class="text-muted">Inactive Members</div><strong class="fs-4 text-secondary">@Model.InactiveMembers</strong></div></div></div>
+    </div>
+
+    <h3 class="h5 mb-3">New Members (@Model.NewMemberCount)</h3>
+    <form method="get" class="row g-2 align-items-end mb-3">
+        <input type="hidden" name="section" value="members" />
+        <div class="col-md-3">
+            <label asp-for="NewMembersFrom" class="form-label">From</label>
+            <input asp-for="NewMembersFrom" type="date" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="NewMembersTo" class="form-label">To</label>
+            <input asp-for="NewMembersTo" type="date" class="form-control" />
+        </div>
+        <div class="col-md-3"><button type="submit" class="btn btn-primary">Filter new members</button></div>
+    </form>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped table-hover">
+            <thead><tr><th>Membership Number</th><th>Member</th><th>Type</th><th>Date Joined</th></tr></thead>
+            <tbody>
+                @foreach (var member in Model.NewMembers)
+                {
+                    <tr><td>@member.MembershipNumber</td><td>@member.FullName</td><td>@(member.MemberType ?? "—")</td><td>@member.DateJoined.ToString("MMM d, yyyy")</td></tr>
+                }
+                @if (Model.NewMembers.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-muted">No members joined in the selected date range.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <h3 class="h5">Members by Type</h3>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead><tr><th>Member Type</th><th>Member Count</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.MemberTypeSummaries)
+                        {
+                            <tr><td>@item.TypeName</td><td>@item.MemberCount</td></tr>
+                        }
+                        @if (Model.MemberTypeSummaries.Count == 0)
+                        {
+                            <tr><td colspan="2" class="text-muted">No member types found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h3 class="h5">Members per Group</h3>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead><tr><th>Group</th><th>Leader</th><th>Member Count</th></tr></thead>
+                    <tbody>
+                        @foreach (var group in Model.GroupSummaries)
+                        {
+                            <tr><td>@group.GroupName</td><td>@(group.LeaderName ?? "Not assigned")</td><td>@group.MemberCount</td></tr>
+                        }
+                        @if (Model.GroupSummaries.Count == 0)
+                        {
+                            <tr><td colspan="3" class="text-muted">No groups found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Section == "overview" || Model.Section == "contributions")
+{
+@if (Model.Section == "overview")
+{
+<h3 class="mb-3">Management Summary</h3>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Active Members</small><h3>@Model.ActiveMembers</h3></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Activities Today</small><h3>@Model.TodayActivities</h3></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Activities This Month</small><h3>@Model.ActivitiesThisMonth</h3></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Attendance Rate</small><h3>@Model.AttendanceRate.ToString("0.0")%</h3></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Upcoming Events</small><h3>@Model.UpcomingEvents</h3></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Event Registrations</small><h3>@Model.EventParticipants</h3></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Events This Month</small><h3>@Model.EventsThisMonth</h3></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><small class="text-muted">Registrations This Month</small><h3>@Model.EventParticipantsThisMonth</h3></div></div></div>
+</div>
+
+<h3 class="mb-3">Membership Summary</h3>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total Members</p>
+                <h2>@Model.TotalMembers</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Active Members</p>
+                <h2 class="text-success">@Model.ActiveMembers</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Inactive Members</p>
+                <h2 class="text-secondary">@Model.InactiveMembers</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">New Members <span class="text-muted fs-6">(@Model.NewMemberCount)</span></h3>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <input type="hidden" name="section" value="overview" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="col-md-3">
+        <label asp-for="NewMembersFrom" class="form-label">From</label>
+        <input asp-for="NewMembersFrom" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="NewMembersTo" class="form-label">To</label>
+        <input asp-for="NewMembersTo" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3"><button type="submit" class="btn btn-primary">Filter new members</button></div>
+</form>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead><tr><th>Membership Number</th><th>Member</th><th>Type</th><th>Date Joined</th></tr></thead>
+        <tbody>
+        @foreach (var member in Model.NewMembers)
+        {
+            <tr><td>@member.MembershipNumber</td><td>@member.FullName</td><td>@(member.MemberType ?? "—")</td><td>@member.DateJoined.ToString("MMM d, yyyy")</td></tr>
+        }
+        @if (Model.NewMembers.Count == 0)
+        {
+            <tr><td colspan="4" class="text-muted">No members joined in the selected date range.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<h3 class="mb-3">Members by Type</h3>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead><tr><th>Member Type</th><th>Member Count</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.MemberTypeSummaries)
+        {
+            <tr><td>@item.TypeName</td><td>@item.MemberCount</td></tr>
+        }
+        @if (Model.MemberTypeSummaries.Count == 0)
+        {
+            <tr><td colspan="2" class="text-muted">No member types found.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<h3 class="mb-3">Organization Summary</h3>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Member Categories</p>
+                <h2>@Model.TotalCategories</h2>
+                <a asp-page="/Categories/Index">Manage Categories</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Church Groups</p>
+                <h2>@Model.TotalGroups</h2>
+                <a asp-page="/Groups/Index">Manage Groups</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total Activities</p>
+                <h2>@Model.TotalActivities</h2>
+                <a asp-page="/Activities/Index">Manage Activities</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Activity Summary</h3>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Scheduled</p>
+                <h2>@Model.ScheduledActivities</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Completed</p>
+                <h2 class="text-success">@Model.CompletedActivities</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Cancelled</p>
+                <h2 class="text-secondary">@Model.CancelledActivities</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Attendance Summary</h3>
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1">Attendance Records</p>
+                <h3>@Model.TotalAttendanceRecords</h3>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1">Present</p>
+                <h3 class="text-success">@Model.PresentCount</h3>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1">Absent</p>
+                <h3 class="text-secondary">@Model.AbsentCount</h3>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1">Late</p>
+                <h3 class="text-warning">@Model.LateCount</h3>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1">Excused</p>
+                <h3>@Model.ExcusedCount</h3>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1">Attendance Rate</p>
+                <h3>@Model.AttendanceRate.ToString("0.0")%</h3>
+            </div>
+        </div>
+
+        <div class="progress mt-3" role="progressbar"
+             aria-label="Attendance rate"
+             aria-valuenow="@Model.AttendanceRate"
+             aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar"
+                 style="width: @Model.AttendanceRate.ToString(
+                     System.Globalization.CultureInfo.InvariantCulture)%">
+                @Model.AttendanceRate.ToString("0.0")%
+            </div>
+        </div>
+
+        <small class="text-muted d-block mt-2">
+            Rate = Present records divided by Present, Absent, and Late records,
+            excluding Excused. It is not a count of unique members.
+        </small>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h3 class="h6">Members by Group</h3>
+            @if (Model.MembersByGroup.Count == 0) { <p class="text-muted mb-0">No group data.</p> }
+            @foreach (var item in Model.MembersByGroup)
+            {
+                <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("N0")</strong></div>
+                <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.WidthPercent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width:@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                </div>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h3 class="h6">Members by Type</h3>
+            @if (Model.MembersByType.Count == 0) { <p class="text-muted mb-0">No member type data.</p> }
+            @foreach (var item in Model.MembersByType)
+            {
+                <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("N0")</strong></div>
+                <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.WidthPercent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-info" style="width:@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                </div>
+            }
+        </div></div>
+    </div>
+</div>
+}
+
+@if (Model.Section == "contributions")
+{
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-6"><div class="card h-100"><div class="card-body"><div class="text-muted">Contributions Today</div><strong class="fs-4">@CurrencyFormat.PhilippinePeso(Model.TodayContributions)</strong></div></div></div>
+    <div class="col-6 col-lg-6"><div class="card h-100"><div class="card-body"><div class="text-muted">Contributions This Month</div><strong class="fs-4">@CurrencyFormat.PhilippinePeso(Model.MonthlyContributions)</strong></div></div></div>
+</div>
+<h4 class="mb-3">Contributions by Payment Method</h4>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead><tr><th>Payment Method</th><th>Transactions</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.ContributionMethodSummaries)
+        {
+            <tr><td>@item.PaymentMethod</td><td>@item.TransactionCount</td><td class="text-end">@CurrencyFormat.PhilippinePeso(item.TotalAmount)</td></tr>
+        }
+        @if (Model.ContributionMethodSummaries.Count == 0)
+        {
+            <tr><td colspan="3" class="text-muted">No payment records found.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<h4 class="mb-3">Contribution Trends</h4>
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h3 class="h6">Contributions by Type</h3>
+            @if (Model.ContributionsByType.Count == 0) { <p class="text-muted mb-0">No contribution data.</p> }
+            @foreach (var item in Model.ContributionsByType)
+            {
+                <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("C0")</strong></div>
+                <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.WidthPercent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-success" style="width:@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                </div>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h3 class="h6">Monthly Contributions Trend</h3>
+            @if (Model.ContributionsByMonth.Count == 0) { <p class="text-muted mb-0">No monthly contribution data.</p> }
+            @foreach (var item in Model.ContributionsByMonth)
+            {
+                <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("C0")</strong></div>
+                <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.WidthPercent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-success" style="width:@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                </div>
+            }
+        </div></div>
+    </div>
+</div>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead><tr><th>Month</th><th>Transactions</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.MonthlyContributionSummaries)
+        {
+            <tr><td>@item.Month.ToString("MMMM yyyy")</td><td>@item.TransactionCount</td><td class="text-end">@CurrencyFormat.PhilippinePeso(item.TotalAmount)</td></tr>
+        }
+        @if (Model.MonthlyContributionSummaries.Count == 0)
+        {
+            <tr><td colspan="3" class="text-muted">No monthly contribution records found.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<hr class="my-4" />
+
+<h3 class="mb-3">Contributions Summary</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total Contributions Collected</p>
+                <h2 class="text-success">
+                    @CurrencyFormat.PhilippinePeso(Model.TotalContributions)
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Contribution Transactions</p>
+                <h2>@Model.TotalContributionTransactions</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Contributions by Type</h4>
+    <a asp-page="/Contributions/Index" class="btn btn-outline-primary btn-sm">
+        View Contributions
+    </a>
+</div>
+
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Contribution Type</th>
+                <th>Transactions</th>
+                <th class="text-end">Total Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.ContributionTypeSummaries.Count == 0)
+            {
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        No contribution types found.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.ContributionTypeSummaries)
+                {
+                    <tr>
+                        <td>@item.TypeName</td>
+                        <td>@item.TransactionCount</td>
+                        <td class="text-end">
+                            @CurrencyFormat.PhilippinePeso(item.TotalAmount)
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2" class="text-end">Grand Total</th>
+                <th class="text-end">
+                    @CurrencyFormat.PhilippinePeso(Model.TotalContributions)
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<h4 class="mb-3">Contributions by Member</h4>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <input type="hidden" name="section" value="contributions" />
+    <div class="col-md-6">
+        <label asp-for="ContributionMemberSearch" class="form-label">Member name or membership number</label>
+        <input asp-for="ContributionMemberSearch" class="form-control" />
+    </div>
+    <div class="col-md-3"><button type="submit" class="btn btn-primary">Search member contributions</button></div>
+    <div class="col-md-3"><a asp-page="Index" asp-route-section="contributions" class="btn btn-outline-secondary">Clear</a></div>
+</form>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead><tr><th>Membership Number</th><th>Member</th><th>Transactions</th><th class="text-end">Total Contributions</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.ContributionByMemberSummaries)
+        {
+            <tr><td>@item.MembershipNumber</td><td>@item.MemberName</td><td>@item.TransactionCount</td><td class="text-end">@CurrencyFormat.PhilippinePeso(item.TotalAmount)</td></tr>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.ContributionMemberSearch) && Model.ContributionByMemberSummaries.Count == 0)
+        {
+            <tr><td colspan="4" class="text-muted">No contributions found for that member.</td></tr>
+        }
+        @if (string.IsNullOrWhiteSpace(Model.ContributionMemberSearch))
+        {
+            <tr><td colspan="4" class="text-muted">Search by member name or membership number to see their contribution summary.</td></tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.ContributionByMemberSummaries.Count == 50)
+    {
+        <small class="text-muted">Showing the first 50 matches. Add more of the member's name or membership number to narrow the results.</small>
+    }
+</div>
+
+<h4 class="mb-3">Recent Contribution Dates</h4>
+
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Transactions</th>
+                <th class="text-end">Total Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.ContributionDateSummaries.Count == 0)
+            {
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        No contributions recorded yet.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.ContributionDateSummaries)
+                {
+                    <tr>
+                        <td>
+                            @item.ContributionDate.ToString("MMMM dd, yyyy")
+                        </td>
+                        <td>@item.TransactionCount</td>
+                        <td class="text-end">
+                            @CurrencyFormat.PhilippinePeso(item.TotalAmount)
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+}
+
+@if (Model.Section == "overview")
+{
+<h3 class="mb-3">Members per Group</h3>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Group</th>
+                <th>Leader</th>
+                <th>Member Count</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.GroupSummaries.Count == 0)
+        {
+            <tr>
+                <td colspan="3" class="text-center text-muted">
+                    No groups found.
+                </td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var group in Model.GroupSummaries)
+            {
+                <tr>
+                    <td>@group.GroupName</td>
+                    <td>@(group.LeaderName ?? "Not assigned")</td>
+                    <td>@group.MemberCount</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+<h3 class="mb-3">Recent Activities and Attendance</h3>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Activity</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Present</th>
+                <th>Absent</th>
+                <th>Late</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.ActivitySummaries.Count == 0)
+        {
+            <tr>
+                <td colspan="6" class="text-center text-muted">
+                    No activities found.
+                </td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var activity in Model.ActivitySummaries)
+            {
+                <tr>
+                    <td>@activity.Title</td>
+                    <td>
+                        @activity.StartDateTime.ToString("MMM dd, yyyy h:mm tt")
+                    </td>
+                    <td>
+                        @if (activity.Status == "Completed")
+                        {
+                            <span class="badge bg-success">
+                                @activity.Status
+                            </span>
+                        }
+                        else if (activity.Status == "Cancelled")
+                        {
+                            <span class="badge bg-secondary">
+                                @activity.Status
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">
+                                @activity.Status
+                            </span>
+                        }
+                    </td>
+                    <td>@activity.PresentCount</td>
+                    <td>@activity.AbsentCount</td>
+                    <td>@activity.LateCount</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+}
+}
+else if (Model.Section == "activities")
+{
+    <div class="mb-3">
+        <h2 class="h4 mb-1">Activity Report</h2>
+        <p class="text-muted mb-0">Review activity attendance by date, type, status, and organizer.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ActivityReportError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ActivityReportError</div>
+    }
+
+    <div class="card mb-4"><div class="card-body">
+        <h3 class="h6">Activities per Month</h3>
+        @if (Model.ActivitiesByMonth.Count == 0) { <p class="text-muted mb-0">No activity data.</p> }
+        @foreach (var item in Model.ActivitiesByMonth)
+        {
+            <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("N0")</strong></div>
+            <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.WidthPercent" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-warning" style="width:@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+            </div>
+        }
+    </div></div>
+
+    <form method="get" class="card shadow-sm mb-4">
+        <div class="card-body">
+            <input type="hidden" name="section" value="activities" />
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label asp-for="ActivityFrom" class="form-label">From</label>
+                    <input asp-for="ActivityFrom" type="date" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label asp-for="ActivityTo" class="form-label">To</label>
+                    <input asp-for="ActivityTo" type="date" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="ActivityTypeId" class="form-label">Activity type</label>
+                    <select asp-for="ActivityTypeId" asp-items="Model.ActivityTypeOptions" class="form-select">
+                        <option value="">All types</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label asp-for="ActivityStatus" class="form-label">Status</label>
+                    <select asp-for="ActivityStatus" class="form-select">
+                        <option value="">All statuses</option>
+                        <option>Planned</option>
+                        <option>Scheduled</option>
+                        <option>Ongoing</option>
+                        <option>Completed</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="ActivityOrganizer" class="form-label">Organizer</label>
+                    <input asp-for="ActivityOrganizer" class="form-control" />
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">Apply filters</button>
+                    <a asp-page="/Reports/Index" asp-route-section="activities"
+                       class="btn btn-outline-secondary">Clear filters</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Activities</div><strong class="fs-4">@Model.ActivityReportRows.Count</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Present</div><strong class="fs-4 text-success">@Model.ActivityReportPresent</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Absent</div><strong class="fs-4">@Model.ActivityReportAbsent</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Late</div><strong class="fs-4 text-warning">@Model.ActivityReportLate</strong></div></div></div>
+    </div>
+
+    <h3 class="h5 mb-3">Activity records</h3>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr><th>Date</th><th>Activity</th><th>Type</th><th>Organizer</th><th>Status</th><th>Present</th><th>Absent</th><th>Late</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.ActivityReportRows.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No activities match these filters.</td></tr>
+                }
+                else
+                {
+                    @foreach (var activity in Model.ActivityReportRows)
+                    {
+                        <tr>
+                            <td>@activity.StartDateTime.ToString("MMM d, yyyy")</td>
+                            <td>
+                                <strong>@activity.Title</strong>
+                                @if (!string.IsNullOrWhiteSpace(activity.ActivityNumber))
+                                {
+                                    <div class="small text-muted">@activity.ActivityNumber</div>
+                                }
+                            </td>
+                            <td>@(activity.TypeName ?? "—")</td>
+                            <td>@(activity.Organizer ?? "—")</td>
+                            <td><span class="badge bg-secondary">@activity.Status</span></td>
+                            <td>@activity.Present</td>
+                            <td>@activity.Absent</td>
+                            <td>@activity.Late</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (Model.Section == "attendance")
+{
+    <div class="mb-3">
+        <h2 class="h4 mb-1">Attendance Report</h2>
+        <p class="text-muted mb-0">Filter attendance by activity, member, date, group, and status.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.AttendanceReportError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.AttendanceReportError</div>
+    }
+
+    <form method="get" class="card shadow-sm mb-4">
+        <div class="card-body">
+            <input type="hidden" name="section" value="attendance" />
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label asp-for="AttendanceSearch" class="form-label">Member or activity</label>
+                    <input asp-for="AttendanceSearch" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+                    <label asp-for="AttendanceActivityId" class="form-label">Activity</label>
+                    <select asp-for="AttendanceActivityId" asp-items="Model.AttendanceActivityOptions" class="form-select">
+                        <option value="">All activities</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+                    <label asp-for="AttendanceGroupId" class="form-label">Group</label>
+                    <select asp-for="AttendanceGroupId" asp-items="Model.AttendanceGroupOptions" class="form-select">
+                        <option value="">All groups</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+                    <label asp-for="AttendanceStatus" class="form-label">Status</label>
+                    <select asp-for="AttendanceStatus" class="form-select">
+                        <option value="">All statuses</option>
+                        <option>Present</option>
+                        <option>Absent</option>
+                        <option>Late</option>
+                        <option>Excused</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+                    <label asp-for="AttendanceFrom" class="form-label">From</label>
+                    <input asp-for="AttendanceFrom" type="date" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+                    <label asp-for="AttendanceTo" class="form-label">To</label>
+                    <input asp-for="AttendanceTo" type="date" class="form-control" />
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">Apply filters</button>
+                    <a asp-page="/Reports/Index" asp-route-section="attendance"
+                       class="btn btn-outline-secondary">Clear filters</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg"><div class="card h-100"><div class="card-body"><div class="text-muted">Records</div><strong class="fs-4">@Model.AttendanceReportRows.Count</strong></div></div></div>
+        <div class="col-6 col-lg"><div class="card h-100"><div class="card-body"><div class="text-muted">Present</div><strong class="fs-4 text-success">@Model.AttendanceReportPresent</strong></div></div></div>
+        <div class="col-6 col-lg"><div class="card h-100"><div class="card-body"><div class="text-muted">Absent</div><strong class="fs-4">@Model.AttendanceReportAbsent</strong></div></div></div>
+        <div class="col-6 col-lg"><div class="card h-100"><div class="card-body"><div class="text-muted">Late</div><strong class="fs-4 text-warning">@Model.AttendanceReportLate</strong></div></div></div>
+        <div class="col-6 col-lg"><div class="card h-100"><div class="card-body"><div class="text-muted">Excused</div><strong class="fs-4">@Model.AttendanceReportExcused</strong></div></div></div>
+        <div class="col-6 col-lg"><div class="card h-100"><div class="card-body"><div class="text-muted">Attendance rate</div><strong class="fs-4">@Model.AttendanceReportRate.ToString("0.0")%</strong><small class="d-block text-muted">Excused excluded</small></div></div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6">Monthly Attendance Rate</h3>
+                @if (Model.AttendanceByMonth.Count == 0) { <p class="text-muted mb-0">No attendance data.</p> }
+                @foreach (var item in Model.AttendanceByMonth)
+                {
+                    <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("0.0")%</strong></div>
+                    <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.Value" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar bg-success" style="width:@item.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                }
+            </div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6">Attendance by Activity</h3>
+                @if (Model.AttendanceByActivity.Count == 0) { <p class="text-muted mb-0">No activity attendance data.</p> }
+                @foreach (var item in Model.AttendanceByActivity)
+                {
+                    <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("N0")</strong></div>
+                    <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.WidthPercent" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar bg-success" style="width:@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                }
+            </div></div>
+        </div>
+    </div>
+
+    <h3 class="h5 mb-3">Monthly attendance</h3>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Month</th><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>Rate</th></tr></thead>
+            <tbody>
+                @if (Model.AttendanceMonthlyRows.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-3">No monthly attendance records found.</td></tr>
+                }
+                else
+                {
+                    @foreach (var month in Model.AttendanceMonthlyRows)
+                    {
+                        <tr><td>@month.Month.ToString("MMMM yyyy")</td><td>@month.Present</td><td>@month.Absent</td><td>@month.Late</td><td>@month.Excused</td><td>@month.Rate.ToString("0.0")%</td></tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="h5 mb-3">Attendance records</h3>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead><tr><th>Date</th><th>Activity</th><th>Member</th><th>Membership No.</th><th>Groups</th><th>Status</th></tr></thead>
+            <tbody>
+                @if (Model.AttendanceReportRows.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No attendance records match these filters.</td></tr>
+                }
+                else
+                {
+                    @foreach (var record in Model.AttendanceReportRows)
+                    {
+                        <tr>
+                            <td>@record.ActivityDate.ToString("MMM d, yyyy")</td>
+                            <td>@record.Activity</td>
+                            <td>@record.MemberName</td>
+                            <td>@record.MembershipNumber</td>
+                            <td>@(string.IsNullOrEmpty(record.Groups) ? "—" : record.Groups)</td>
+                            <td><span class="badge bg-secondary">@record.Status</span></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (Model.Section == "events")
+{
+    <div class="mb-3">
+        <h2 class="h4 mb-1">Event Report</h2>
+        <p class="text-muted mb-0">Review event participation and attendance by date range.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.EventReportError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.EventReportError</div>
+    }
+
+    <form method="get" class="card shadow-sm mb-4">
+        <div class="card-body">
+            <input type="hidden" name="section" value="events" />
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="EventFrom" class="form-label">From</label>
+                    <input asp-for="EventFrom" type="date" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="EventTo" class="form-label">To</label>
+                    <input asp-for="EventTo" type="date" class="form-control" />
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">Apply filters</button>
+                    <a asp-page="/Reports/Index" asp-route-section="events"
+                       class="btn btn-outline-secondary">Clear filters</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Events</div><strong class="fs-4">@Model.EventReportTotal</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Scheduled</div><strong class="fs-4">@Model.EventReportScheduled</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Completed</div><strong class="fs-4 text-success">@Model.EventReportCompleted</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Cancelled</div><strong class="fs-4 text-secondary">@Model.EventReportCancelled</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Registrations</div><strong class="fs-4">@Model.EventReportRegistrations</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Present / Absent</div><strong class="fs-4">@Model.EventReportPresent / @Model.EventReportAbsent</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Cancelled registrations</div><strong class="fs-4">@Model.EventReportCancelledRegistrations</strong></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted">Attendance rate</div><strong class="fs-4">@Model.EventReportAttendanceRate.ToString("0.0")%</strong></div></div></div>
+    </div>
+
+    <div class="card mb-4"><div class="card-body">
+        <h3 class="h6">Event Participation</h3>
+        @if (Model.EventParticipation.Count == 0) { <p class="text-muted mb-0">No event participation data.</p> }
+        @foreach (var item in Model.EventParticipation)
+        {
+            <div class="d-flex justify-content-between small"><span>@item.Label</span><strong>@item.Value.ToString("N0")</strong></div>
+            <div class="progress mb-2" role="progressbar" aria-label="@item.Label" aria-valuenow="@item.WidthPercent" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-primary" style="width:@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+            </div>
+        }
+    </div></div>
+
+    <h3 class="h5 mb-3">Event records</h3>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Registered</th><th>Present</th><th>Absent</th><th>Cancelled</th><th>Attendance</th></tr></thead>
+            <tbody>
+                @if (Model.EventReportRows.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No events match this date range.</td></tr>
+                }
+                else
+                {
+                    @foreach (var eventRow in Model.EventReportRows)
+                    {
+                        <tr>
+                            <td>@eventRow.Title</td>
+                            <td>@eventRow.StartDateTime.ToString("MMM d, yyyy")</td>
+                            <td><span class="badge bg-secondary">@eventRow.Status</span></td>
+                            <td>@eventRow.Registered</td>
+                            <td>@eventRow.Present</td>
+                            <td>@eventRow.Absent</td>
+                            <td>@eventRow.Cancelled</td>
+                            <td>@eventRow.AttendanceRate.ToString("0.0")%</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<style>
+    .print-only {
+        display: none;
+    }
+
+    @@page {
+        size: auto;
+        margin: 12mm;
+    }
+
+    @@media print {
+        html,
+        body {
+            min-height: 0;
+            color: #000 !important;
+            background: #fff !important;
+            font-size: 10pt;
+        }
+
+        .app-sidebar,
+        .sidebar-backdrop,
+        .app-topbar,
+        .app-footer,
+        .no-print,
+        .btn,
+        form,
+        a {
+            display: none !important;
+        }
+
+        .print-only {
+            display: block !important;
+        }
+
+        .app-main {
+            min-height: 0;
+            margin: 0 !important;
+            display: block;
+        }
+
+        .page-content {
+            max-width: none;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .card {
+            break-inside: avoid;
+            border-color: #bbb;
+            box-shadow: none !important;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
+            border: 0 !important;
+        }
+
+        .table {
+            width: 100%;
+            font-size: 9pt;
+        }
+
+        .table thead {
+            display: table-header-group;
+        }
+
+        .table tr {
+            break-inside: avoid;
+        }
+
+        .table th,
+        .table td {
+            padding: 5px !important;
+            color: #000 !important;
+        }
+
+        .text-muted {
+            color: #333 !important;
+        }
+    }
+</style>

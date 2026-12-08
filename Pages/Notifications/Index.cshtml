@@ -1,0 +1,69 @@
+@page
+@model ChurchOrganizationSystem.Pages.Notifications.IndexModel
+
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+    <div>
+        <h1>Notifications</h1>
+        <p class="text-muted mb-0">
+            Updates for your account. @Model.UnreadCount unread.
+        </p>
+    </div>
+    @if (Model.UnreadCount > 0)
+    {
+        <form method="post" asp-page-handler="MarkAllRead">
+            <button type="submit" class="btn btn-outline-primary">
+                Mark all as read
+            </button>
+        </form>
+    }
+</div>
+
+@if (Model.Notifications.Count == 0)
+{
+    <div class="alert alert-info">
+        You do not have any notifications yet. Published notices will appear here.
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var notification in Model.Notifications)
+        {
+            <article class="card @(notification.IsRead ? "" : "border-primary")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <h2 class="h5 mb-1">@notification.Title</h2>
+                            <p class="mb-2">@notification.Message</p>
+                            <small class="text-muted">
+                                @notification.CreatedAt.ToString("MMM d, yyyy h:mm tt")
+                            </small>
+                        </div>
+                        <span class="badge @(notification.IsRead ? "bg-secondary" : "bg-primary")">
+                            @(notification.IsRead ? "Read" : "New")
+                        </span>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <a asp-page="/Public/Announcements" class="btn btn-sm btn-outline-secondary">
+                            View public notices
+                        </a>
+                        @if (!notification.IsRead)
+                        {
+                            <form method="post"
+                                  asp-page-handler="MarkRead"
+                                  asp-route-id="@notification.Id">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    Mark as read
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

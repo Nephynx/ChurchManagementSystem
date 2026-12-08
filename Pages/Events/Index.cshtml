@@ -1,0 +1,68 @@
+@page
+@model ChurchOrganizationSystem.Pages.Events.IndexModel
+
+@{
+    ViewData["Title"] = "Events";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_EventsNavigation.cshtml")
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+<form method="get" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="search" value="@Model.Search" class="form-control"
+               placeholder="Search by event, location, or status..." />
+        <button class="btn btn-outline-primary" type="submit">Search</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Events</h2>
+    <span class="badge rounded-pill bg-light text-dark border">
+        @Model.Events.Count @(Model.Events.Count == 1 ? "event" : "events")
+    </span>
+</div>
+
+@if (Model.Events.Count == 0)
+{
+    <div class="alert alert-info">No events match your search. Create an event to get started.</div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var item in Model.Events)
+        {
+            <article class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <h3 class="h5 mb-0 text-break">@item.Title</h3>
+                                <span class="badge bg-secondary">@item.Status</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3 small">
+                                <span><span class="text-muted">Type:</span> @(item.EventType ?? "—")</span>
+                                <span><span class="text-muted">When:</span> @item.StartDateTime.ToString("MMM dd, yyyy h:mm tt")</span>
+                                <span><span class="text-muted">Location:</span> @(string.IsNullOrWhiteSpace(item.Location) ? "—" : item.Location)</span>
+                                <span><span class="text-muted">Participants:</span> @item.ParticipantCount / @(item.Capacity?.ToString() ?? "Unlimited")</span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-self-start flex-shrink-0">
+                            <a asp-page="Details" asp-route-id="@item.EventId"
+                               class="btn btn-sm btn-outline-info">Details</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@item.EventId"
+                                  onsubmit="return confirm('Delete this event and its registrations?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

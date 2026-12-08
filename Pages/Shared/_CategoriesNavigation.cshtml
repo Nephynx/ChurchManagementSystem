@@ -1,0 +1,32 @@
+@{
+    var view = Context.Request.Query["view"].ToString();
+    var isAddPage = view == "add";
+    var isManagePage = view == "manage";
+    var isViewPage = !isAddPage && !isManagePage;
+    var categoryId = Context.Request.Query["categoryId"].ToString();
+    if (string.IsNullOrWhiteSpace(categoryId)
+        && Context.Request.RouteValues.TryGetValue("id", out var routeId))
+    {
+        categoryId = Convert.ToString(routeId) ?? "";
+    }
+}
+
+<div class="groups-section-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Categories</h1>
+        <p class="text-muted mb-0">View categories, manage their members, or add categories.</p>
+    </div>
+    <nav class="groups-section-nav d-flex flex-wrap gap-2" aria-label="Category pages">
+        <a asp-page="/Categories/Index" asp-route-view="view"
+           asp-route-categoryId="@categoryId"
+           class="btn @(isViewPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isViewPage ? "page" : null)">
+            View Categories
+        </a>
+        <a asp-page="/Categories/Index" asp-route-view="add"
+           class="btn @(isAddPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isAddPage ? "page" : null)">
+            Add Categories
+        </a>
+    </nav>
+</div>

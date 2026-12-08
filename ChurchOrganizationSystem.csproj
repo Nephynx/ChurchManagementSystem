@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>c6fd95ba-8772-427e-823a-3953e6d10d34</UserSecretsId>
+    <DefaultItemExcludes>$(DefaultItemExcludes);publish/**;artifacts/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Development-only settings must never be copied into a published app. -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+
+    <!-- The isolated demo needs its own setting file; a production publish does not. -->
+    <Content Update="appsettings.Demo.json"
+             CopyToPublishDirectory="PreserveNewest"
+             Condition="'$(PublishDemoSettings)' == 'true'" />
+    <Content Update="appsettings.Demo.json"
+             CopyToPublishDirectory="Never"
+             Condition="'$(PublishDemoSettings)' != 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+  </ItemGroup>
+
+</Project>

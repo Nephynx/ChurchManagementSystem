@@ -1,0 +1,25 @@
+@{
+    var view = Context.Request.Query["view"].ToString();
+    var isAddPage = view == "add";
+    var isManagePage = view == "manage";
+    var isViewPage = !isAddPage && !isManagePage;
+}
+
+<div class="groups-section-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Groups</h1>
+        <p class="text-muted mb-0">View group details, manage members, or add groups.</p>
+    </div>
+    <nav class="groups-section-nav d-flex flex-wrap gap-2" aria-label="Group pages">
+        <a asp-page="/Groups/Index" asp-route-view="view"
+           class="btn @(isViewPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isViewPage ? "page" : null)">
+            View Groups
+        </a>
+        <a asp-page="/Groups/Index" asp-route-view="add"
+           class="btn @(isAddPage ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(isAddPage ? "page" : null)">
+            Add Groups
+        </a>
+    </nav>
+</div>

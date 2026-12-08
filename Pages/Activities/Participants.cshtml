@@ -1,0 +1,41 @@
+@page "/Activities/Participants/{id:int}"
+@model ChurchOrganizationSystem.Pages.Activities.ParticipantsModel
+@{
+    ViewData["Title"] = "Activity Participants";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_ActivitiesNavigation.cshtml")
+
+<div class="mb-4">
+    <h2 class="h4">Participants</h2>
+    <p class="text-muted mb-0">@Model.ActivityTitle</p>
+</div>
+
+@if (TempData["ParticipantMessage"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+@if (Model.ActivityStatus == "Cancelled")
+{
+    <div class="alert alert-warning">This activity is cancelled and cannot accept participants.</div>
+}
+else
+{
+    <form method="post" asp-route-id="@Model.ActivityId">
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Registered</th><th>Membership No.</th><th>Member</th></tr></thead>
+                <tbody>
+                @foreach (var member in Model.Members)
+                {
+                    <tr>
+                        <td><input type="checkbox" class="form-check-input" name="SelectedMemberIds" value="@member.MemberId" checked="@member.IsRegistered" /></td>
+                        <td>@member.MembershipNumber</td><td>@member.FullName</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Participants</button>
+    </form>
+}

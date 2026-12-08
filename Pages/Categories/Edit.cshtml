@@ -1,0 +1,46 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Categories.EditModel
+
+@{
+    ViewData["Title"] = "Edit Category";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_CategoriesNavigation.cshtml")
+
+<h1>Edit Category</h1>
+<p class="text-muted">Update the category name or description.</p>
+
+<form method="post" asp-route-id="@Model.CategoryId">
+    <input type="hidden" asp-for="CategoryId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="CategoryName" class="form-label">
+            New Category Name
+        </label>
+        <input asp-for="CategoryName"
+               class="form-control"
+               maxlength="100"
+               required />
+        <span asp-validation-for="CategoryName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">
+            Description
+        </label>
+        <textarea asp-for="Description"
+                  class="form-control"
+                  maxlength="255"
+                  rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-page="/Categories/Index"
+       asp-route-view="view"
+       asp-route-categoryId="@Model.CategoryId"
+       class="btn btn-secondary">Back to Categories</a>
+</form>

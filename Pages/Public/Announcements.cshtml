@@ -1,0 +1,141 @@
+
+@page
+@model ChurchOrganizationSystem.Pages.Public.AnnouncementsModel
+
+@{
+    ViewData["Title"] = "Church Announcements";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+        <div>
+            <h1>Church Announcements</h1>
+            <p class="text-muted mb-0">
+                Stay updated with the latest news, announcements, and upcoming
+                activities from our church.
+            </p>
+        </div>
+    </div>
+
+    <section class="mb-5">
+        <h2 class="h3 mb-3">Upcoming Events</h2>
+
+        @if (Model.UpcomingEvents.Count == 0)
+        {
+            <div class="alert alert-info">
+                There are currently no upcoming scheduled events.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model.UpcomingEvents)
+                {
+                    <div class="col-12 col-md-6">
+                        <article class="card event-card h-100 shadow-sm">
+                            <div class="card-body p-4">
+                                <h3 class="h5 card-title">
+                                    @item.Title
+                                </h3>
+
+                                <p class="event-date mb-2">
+                                    <strong>Date:</strong>
+                                    @item.StartDateTime.ToString(
+                                        "MMMM dd, yyyy 'at' h:mm tt")
+                                </p>
+
+                                @if (!string.IsNullOrWhiteSpace(item.Location))
+                                {
+                                    <p class="mb-2">
+                                        <strong>Location:</strong>
+                                        @item.Location
+                                    </p>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <div class="event-description mt-3">
+                                        @item.Description
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(item.Organizer))
+                                {
+                                    <p class="small text-muted mt-3 mb-0">
+                                        Organizer: @item.Organizer
+                                    </p>
+                                }
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <hr class="my-4" />
+
+    <section>
+        <h2 class="h3 mb-3">Published Notices</h2>
+
+        @if (Model.Announcements.Count == 0)
+        {
+            <div class="alert alert-info">
+                There are currently no published announcements.
+                Please check again later.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var announcement in Model.Announcements)
+                {
+                    <div class="col-12">
+                        <article class="card shadow-sm">
+                            <div class="card-body p-4">
+                                <h3 class="h5 card-title">
+                                    @announcement.Title
+                                </h3>
+
+                                <p class="small text-muted mb-3">
+                                    Published:
+                                    @(announcement.PublishDate?.ToString(
+                                        "MMMM dd, yyyy 'at' h:mm tt")
+                                        ?? "Date not specified")
+
+                                    @if (!string.IsNullOrWhiteSpace(
+                                        announcement.Author))
+                                    {
+                                        <span> · By @announcement.Author</span>
+                                    }
+                                </p>
+
+                                <div class="announcement-content">
+                                    @announcement.Content
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+</div>
+
+<style>
+    .announcement-content,
+    .event-description {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.7;
+    }
+
+    .event-card {
+        border-top: 3px solid #6f42c1;
+    }
+
+    .event-date {
+        color: #6f42c1;
+    }
+</style>

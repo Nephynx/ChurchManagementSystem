@@ -1,0 +1,64 @@
+
+@page
+@model ChurchOrganizationSystem.Pages.Announcements.CreateModel
+
+@{
+    ViewData["Title"] = "Add Notice";
+}
+
+<partial name="_AnnouncementsNavigation" />
+
+<form method="post">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h2>Add Notice</h2>
+            <p class="text-muted mb-0">Create a new church notice.</p>
+        </div>
+        <div class="d-flex flex-nowrap justify-content-end gap-2 ms-auto">
+            <button type="submit" class="btn btn-primary text-nowrap">Save Notice</button>
+        </div>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Announcement.Title" class="form-label">Title *</label>
+        <input asp-for="Announcement.Title" class="form-control" maxlength="200" required />
+        <span asp-validation-for="Announcement.Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Announcement.Content" class="form-label">Notice Content *</label>
+        <textarea asp-for="Announcement.Content" class="form-control" rows="7" required></textarea>
+        <span asp-validation-for="Announcement.Content" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Announcement.Author" class="form-label">Author</label>
+        <select asp-for="Announcement.Author"
+                asp-items="Model.MemberOptions" class="form-select">
+            <option value="">-- Select a member --</option>
+        </select>
+        <span asp-validation-for="Announcement.Author" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Announcement.Status" class="form-label">Status</label>
+        <select asp-for="Announcement.Status" class="form-select">
+            <option value="Draft">Draft</option>
+            <option value="Published">Published</option>
+            <option value="Archived">Archived</option>
+        </select>
+        <div class="form-text">
+            Publishing now sends an in-app notification to all active user accounts. Future-dated notices are not notified automatically.
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Announcement.PublishDate" class="form-label">Publish Date (optional)</label>
+        <input asp-for="Announcement.PublishDate" type="datetime-local"
+               asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+        <span asp-validation-for="Announcement.PublishDate" class="text-danger"></span>
+    </div>
+
+</form>

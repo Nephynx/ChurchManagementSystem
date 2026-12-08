@@ -1,0 +1,168 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Members.EditModel
+
+@{
+    ViewData["Title"] = "Edit Member";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_MembersNavigation.cshtml")
+
+<h2 class="h4 mb-3">Edit Member</h2>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">
+        @Model.ErrorMessage
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post" asp-route-id="@Model.Input.MemberId">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.MembershipNumber"
+                       class="form-label"></label>
+                <input asp-for="Input.MembershipNumber"
+                       class="form-control" maxlength="20" required />
+                <span asp-validation-for="Input.MembershipNumber"
+                      class="text-danger"></span>
+            </div>
+
+                     <div class="mb-3">
+                            <label asp-for="Input.MemberTypeId" class="form-label">Member Type</label>
+                            <select asp-for="Input.MemberTypeId" asp-items="Model.MemberTypes" class="form-select">
+                                   <option value="">-- Select a type --</option>
+                            </select>
+                     </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Input.FirstName"
+                           class="form-label"></label>
+                    <input asp-for="Input.FirstName"
+                           class="form-control" />
+                    <span asp-validation-for="Input.FirstName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Input.MiddleName"
+                           class="form-label"></label>
+                    <input asp-for="Input.MiddleName"
+                           class="form-control" />
+                    <span asp-validation-for="Input.MiddleName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Input.LastName"
+                           class="form-label"></label>
+                    <input asp-for="Input.LastName"
+                           class="form-control" />
+                    <span asp-validation-for="Input.LastName"
+                          class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ContactNumber"
+                       class="form-label"></label>
+                <input asp-for="Input.ContactNumber"
+                       class="form-control" />
+                <span asp-validation-for="Input.ContactNumber"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email"
+                       class="form-label"></label>
+                <input asp-for="Input.Email"
+                       class="form-control" />
+                <span asp-validation-for="Input.Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Address"
+                       class="form-label"></label>
+                <textarea asp-for="Input.Address"
+                          class="form-control"
+                          rows="3"></textarea>
+                <span asp-validation-for="Input.Address"
+                      class="text-danger"></span>
+            </div>
+
+                     <div class="row">
+                            <div class="col-md-6 mb-3">
+                                   <label asp-for="Input.DateOfBirth" class="form-label">Date of Birth</label>
+                                   <input asp-for="Input.DateOfBirth" type="date" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                   <label asp-for="Input.Sex" class="form-label">Sex</label>
+                                   <select asp-for="Input.Sex" class="form-select">
+                                          <option value="">Prefer not to say</option>
+                                          <option>Female</option><option>Male</option><option>Other</option>
+                                   </select>
+                            </div>
+                            <div class="col-12 mb-3">
+                                   <label asp-for="Input.EmergencyContactNumber" class="form-label">Emergency Contact Number</label>
+                                   <input asp-for="Input.EmergencyContactNumber" class="form-control" maxlength="30" />
+                            </div>
+                            <div class="col-12 mb-3">
+                                   <label asp-for="Input.EmergencyContactName" class="form-label">Emergency Contact</label>
+                                   <input asp-for="Input.EmergencyContactName" class="form-control" maxlength="150" />
+                            </div>
+                            <div class="col-12 mb-3">
+                                   <label asp-for="Input.Remarks" class="form-label"></label>
+                                   <textarea asp-for="Input.Remarks" class="form-control" rows="3" maxlength="2000"></textarea>
+                            </div>
+                     </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.DateJoined"
+                       class="form-label"></label>
+                <input asp-for="Input.DateJoined"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="Input.DateJoined"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Input.MembershipStatus"
+                       class="form-label"></label>
+                <select asp-for="Input.MembershipStatus"
+                        class="form-select">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <span asp-validation-for="Input.MembershipStatus"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a asp-page="/Members/Delete"
+               asp-route-id="@Model.Input.MemberId"
+               class="btn btn-outline-danger">
+                Delete Member
+            </a>
+
+            <a asp-page="/Members/Details"
+               asp-route-id="@Model.Input.MemberId"
+               class="btn btn-outline-secondary">
+                Back to Member Profile
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

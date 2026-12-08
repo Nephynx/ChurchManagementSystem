@@ -1,0 +1,39 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Activities.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Activity";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_ActivitiesNavigation.cshtml")
+
+<h2 class="h4">Delete Activity</h2>
+
+@if (Model.Activity is not null)
+{
+    <div class="alert alert-warning mt-3">
+        <strong>Are you sure?</strong>
+        Deleting this event also deletes its attendance records.
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>@Model.Activity.Title</h5>
+            <p class="mb-1">
+                @Model.Activity.StartDateTime.ToString("MMMM dd, yyyy hh:mm tt")
+            </p>
+            <p class="text-muted mb-0">
+                @(Model.Activity.Location ?? "No location specified")
+            </p>
+        </div>
+    </div>
+
+    <form method="post">
+        <button type="submit" class="btn btn-danger">
+            Confirm Delete
+        </button>
+        <a asp-page="/Activities/Index"
+           class="btn btn-outline-secondary">Back to Activities</a>
+    </form>
+}

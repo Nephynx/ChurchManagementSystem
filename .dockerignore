@@ -1,0 +1,10 @@
+
+bin/
+obj/
+.vs/
+.git/
+.vscode/
+artifacts/
+publish/
+publish.zip
+Database/Dump1130.sql

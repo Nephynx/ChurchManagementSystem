@@ -1,0 +1,34 @@
+@page
+@model ChurchOrganizationSystem.Pages.Announcements.CreateNotificationModel
+
+@{
+    ViewData["Title"] = "Create Notification";
+}
+
+<partial name="_AnnouncementsNavigation" />
+
+<form method="post">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h2>Create Notification</h2>
+            <p class="text-muted mb-0">
+                Send an in-app notification to all active user accounts. This is separate from publishing a public notice.
+            </p>
+        </div>
+        <button type="submit" class="btn btn-primary text-nowrap">Send Notification</button>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">Title *</label>
+        <input asp-for="Title" class="form-control" maxlength="150" required />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Message" class="form-label">Message *</label>
+        <textarea asp-for="Message" class="form-control" rows="6" maxlength="15000" required></textarea>
+        <span asp-validation-for="Message" class="text-danger"></span>
+    </div>
+</form>

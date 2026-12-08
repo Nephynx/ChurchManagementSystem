@@ -1,0 +1,56 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Members.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Member";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_MembersNavigation.cshtml")
+
+<h2 class="h4 mb-3">Delete Member</h2>
+
+@if (Model.Member is not null)
+{
+    <div class="card border-danger">
+        <div class="card-body">
+            <h4>Are you sure you want to delete this member?</h4>
+
+            <dl class="row mt-3">
+                <dt class="col-sm-4">Membership Number</dt>
+                <dd class="col-sm-8">@Model.Member.MembershipNumber</dd>
+
+                <dt class="col-sm-4">Full Name</dt>
+                <dd class="col-sm-8">
+                    @Model.Member.FirstName
+                    @if (!string.IsNullOrWhiteSpace(Model.Member.MiddleName))
+                    {
+                        <text> @Model.Member.MiddleName</text>
+                    }
+                    @Model.Member.LastName
+                </dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">@Model.Member.MembershipStatus</dd>
+            </dl>
+
+            <div class="alert alert-warning">
+                This action cannot be undone. Related category assignments,
+                group memberships, and attendance records may also be deleted
+                through database cascade rules.
+            </div>
+
+            <form method="post">
+                <button type="submit" class="btn btn-danger">
+                    Yes, Delete Member
+                </button>
+
+                <a asp-page="/Members/Details"
+                   asp-route-id="@Model.Member.MemberId"
+                   class="btn btn-secondary">
+                    Back to Member Profile
+                </a>
+            </form>
+        </div>
+    </div>
+}

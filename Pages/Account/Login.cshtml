@@ -1,0 +1,118 @@
+@page
+@model ChurchOrganizationSystem.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+<div class="login-shell">
+    <aside class="login-demo-panel" aria-labelledby="loginPanelHeading">
+        <a class="login-brand" asp-page="/Account/Login" aria-label="Project CMS login">
+            <span class="login-brand-mark">C</span>
+            <span>Project CMS</span>
+        </a>
+        <div class="login-panel-copy">
+            <p class="login-kicker">CHURCH MANAGEMENT SYSTEM</p>
+            <h1 id="loginPanelHeading">People, service, and community in one place.</h1>
+            <p>Sign in to manage members, activities, attendance, contributions, and events.</p>
+        </div>
+
+        <section id="loginAccounts" class="login-created-accounts" aria-labelledby="loginAccountsHeading">
+            <div class="login-accounts-heading">
+                <h2 id="loginAccountsHeading">Available accounts</h2>
+                @if (Model.LoginAccounts.Count > 0)
+                {
+                    <span class="login-accounts-badge">CREATED ACCOUNTS</span>
+                }
+            </div>
+            @if (Model.LoginAccounts.Count > 0)
+            {
+                <p class="login-accounts-help">Choose a created account to fill its username, then enter its password.</p>
+                <div class="login-account-list">
+                    @foreach (var account in Model.LoginAccounts)
+                    {
+                        <button type="button"
+                                class="login-account-button"
+                                data-login-username="@account.Username"
+                                aria-label="Fill credentials for @account.Role account">
+                            <span class="login-account-role">@account.Role</span>
+                            <span class="login-account-username">@account.Username</span>
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="login-panel-note">Use the username and password provided by your administrator.</p>
+            }
+        </section>
+    </aside>
+
+    <section class="auth-card" aria-labelledby="loginHeading">
+        <div class="auth-brand">
+            <span class="auth-eyebrow">SECURE SIGN IN</span>
+            <h2 id="loginHeading">Welcome back</h2>
+            <p>Sign in with an account provided by your administrator.</p>
+        </div>
+
+        @if (TempData["Message"] is string successMessage)
+        {
+            <div class="alert alert-success" role="alert">@successMessage</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+        }
+
+        <form method="post" autocomplete="on" id="loginForm">
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">Username</label>
+                <input asp-for="Username" id="loginUsername" class="form-control" placeholder="Enter your username" autocomplete="username" required autofocus />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password</label>
+                <div class="password-field">
+                    <input asp-for="Password" type="password" id="loginPassword" class="form-control" placeholder="Enter your password" autocomplete="current-password" required />
+                    <button class="password-toggle" type="button" data-toggle-password="#loginPassword" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small">Keep me signed in</label>
+            </div>
+            <button class="btn btn-primary auth-submit w-100" type="submit">Sign in</button>
+        </form>
+        @if (Model.DemoAccounts.Count > 0)
+        {
+            <form method="post" asp-page-handler="UseDemo" class="demo-entry-form">
+                <button class="btn btn-outline-primary w-100" type="submit">Use demo accounts</button>
+                <p>Explore the dashboard as a demo administrator, then switch roles there.</p>
+            </form>
+        }
+    </section>
+</div>
+
+@if (Model.LoginAccounts.Count > 0)
+{
+    @section Scripts {
+        <script>
+            document.querySelectorAll("[data-login-username]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const usernameInput = document.getElementById("loginUsername");
+                    const passwordInput = document.getElementById("loginPassword");
+
+                    if (!usernameInput) {
+                        return;
+                    }
+
+                    usernameInput.value = button.dataset.loginUsername || "";
+                    usernameInput.dispatchEvent(new Event("input", { bubbles: true }));
+                    usernameInput.dispatchEvent(new Event("change", { bubbles: true }));
+                    if (passwordInput) {
+                        passwordInput.focus();
+                    } else {
+                        usernameInput.focus();
+                    }
+                });
+            });
+        </script>
+    }
+}

@@ -1,0 +1,119 @@
+
+@page
+@model ChurchOrganizationSystem.Pages.Members.AssignmentsModel
+
+
+@{
+    ViewData["Title"] = "Member Assignments";
+}
+
+<div class="container mt-4">
+    @await Html.PartialAsync("/Pages/Shared/_MembersNavigation.cshtml")
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4">Member Assignments</h2>
+            <p class="text-muted mb-0">
+                Manage categories and church groups for
+                <strong>@Model.MemberName</strong>.
+            </p>
+        </div>
+
+        <a asp-page="/Members/Details"
+           asp-route-id="@Model.MemberId"
+           class="btn btn-outline-secondary">
+            Back to Profile
+        </a>
+    </div>
+
+    @if (TempData["AssignmentMessage"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert alert-danger">@Model.Message</div>
+    }
+
+    <form method="post" asp-route-id="@Model.MemberId">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Member Categories</h5>
+            </div>
+
+            <div class="card-body">
+                @if (Model.Categories.Count == 0)
+                {
+                    <p class="text-muted">
+                        No categories available. Add categories first.
+                    </p>
+                }
+                else
+                {
+                    <div class="row">
+                        @foreach (var category in Model.Categories)
+                        {
+                            <div class="col-md-6 mb-2">
+                                <label class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedCategoryIds"
+                                           value="@category.Id"
+                                           checked="@Model.SelectedCategoryIds.Contains(category.Id)" />
+
+                                    <span class="form-check-label">
+                                        @category.Name
+                                    </span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Church Groups</h5>
+            </div>
+
+            <div class="card-body">
+                @if (Model.Groups.Count == 0)
+                {
+                    <p class="text-muted">
+                        No groups available. Add groups first.
+                    </p>
+                }
+                else
+                {
+                    <div class="row">
+                        @foreach (var group in Model.Groups)
+                        {
+                            <div class="col-md-6 mb-2">
+                                <label class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedGroupIds"
+                                           value="@group.Id"
+                                           checked="@Model.SelectedGroupIds.Contains(group.Id)" />
+
+                                    <span class="form-check-label">
+                                        @group.Name
+                                    </span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mb-4">
+            <button type="submit" class="btn btn-outline-primary">
+                Save Assignments
+            </button>
+        </div>
+    </form>
+</div>
+```

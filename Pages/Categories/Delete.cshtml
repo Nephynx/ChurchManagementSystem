@@ -1,0 +1,44 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Categories.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Category";
+}
+
+@await Html.PartialAsync("/Pages/Shared/_CategoriesNavigation.cshtml")
+
+<h1>Delete Category</h1>
+
+<div class="alert alert-danger">
+    <strong>Warning:</strong> Deleting this category may permanently remove
+    the member assignments associated with it. This action cannot be undone.
+</div>
+
+
+<div class="mb-3">
+    <h4>@Model.CategoryName</h4>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="text-muted mb-1">@Model.Description</p>
+    }
+
+    <p class="mb-0">
+        Assigned members: <strong>@Model.AssignedMemberCount</strong>
+    </p>
+</div>
+
+
+<form method="post" asp-route-id="@Model.CategoryId">
+    <button type="submit" class="btn btn-danger">
+        Confirm Delete
+    </button>
+
+    <a asp-page="/Categories/Index"
+       asp-route-view="view"
+       asp-route-categoryId="@Model.CategoryId"
+       class="btn btn-secondary">
+        Back to Categories
+    </a>
+</form>

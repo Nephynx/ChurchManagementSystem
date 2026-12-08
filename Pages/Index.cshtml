@@ -1,0 +1,273 @@
+@page
+@model ChurchOrganizationSystem.Pages.IndexModel
+@using System.Security.Claims
+@using ChurchOrganizationSystem.Pages.Account
+@{
+    ViewData["Title"] = "Dashboard";
+    var canManagePeople = User.IsInRole("Admin") || User.IsInRole("Membership Officer");
+    var canManageActivities = User.IsInRole("Admin") || User.IsInRole("Activity Coordinator") || User.IsInRole("Attendance Officer");
+    var canManageEvents = User.IsInRole("Admin") || User.IsInRole("Event Coordinator");
+    var canSeeFinance = User.IsInRole("Admin") || User.IsInRole("Finance Officer");
+}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <div class="text-muted small fw-semibold text-uppercase mb-2" style="letter-spacing:1px;">Overview</div>
+        <h1>Welcome, @(User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User")</h1>
+        <p class="text-muted mb-0">
+            @((canManagePeople || canManageActivities || canManageEvents)
+                ? "Choose a section below to manage church operations."
+                : "View published church notices and upcoming activities.")
+        </p>
+    </div>
+    @if (User.HasClaim("DemoAccount", "true"))
+    {
+        <form method="post" asp-page="/Account/Login" asp-page-handler="SwitchDemoRole" class="demo-role-switcher">
+            <div>
+                <label for="demoRole">Demo account view</label>
+                <select id="demoRole" name="role" class="form-select form-select-sm">
+                    @foreach (var account in LoginModel.GetBuiltInDemoAccounts())
+                    {
+                        <option value="@account.Role" selected="@(account.Role == User.FindFirst(ClaimTypes.Role)?.Value ? "selected" : null)">@account.Role</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Switch view</button>
+        </form>
+    }
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+
+@if (Model.CanSeeMembershipDashboard || Model.CanSeeActivityDashboard
+    || Model.CanSeeAttendanceDashboard || Model.CanSeeFinanceDashboard
+    || Model.CanSeeEventDashboard)
+{
+    <section class="mb-4" aria-labelledby="dashboard-summary-heading">
+        <h2 id="dashboard-summary-heading" class="h4 mb-3">Organization Snapshot</h2>
+        <div class="row row-cols-2 row-cols-lg-4 g-3">
+            @if (Model.CanSeeMembershipDashboard)
+            {
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Total Members</div>
+                        <strong class="fs-4">@Model.TotalMembers</strong>
+                    </div></div>
+                </div>
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Active Members</div>
+                        <strong class="fs-4 text-success">@Model.ActiveMembers</strong>
+                    </div></div>
+                </div>
+            }
+            @if (Model.CanSeeActivityDashboard)
+            {
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Today's Activities</div>
+                        <strong class="fs-4">@Model.TodayActivities</strong>
+                    </div></div>
+                </div>
+            }
+            @if (Model.CanSeeEventDashboard)
+            {
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Upcoming Events</div>
+                        <strong class="fs-4">@Model.UpcomingEvents</strong>
+                    </div></div>
+                </div>
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Event Participants</div>
+                        <strong class="fs-4">@Model.EventParticipants</strong>
+                    </div></div>
+                </div>
+            }
+            @if (Model.CanSeeAttendanceDashboard)
+            {
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Attendance Rate</div>
+                        <strong class="fs-4">@Model.AttendanceRate.ToString("0.0")%</strong>
+                        <small class="d-block text-muted">Excused records excluded</small>
+                    </div></div>
+                </div>
+            }
+            @if (Model.CanSeeFinanceDashboard)
+            {
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Today's Contributions</div>
+                        <strong class="fs-5">@CurrencyFormat.PhilippinePeso(Model.TodayContributions)</strong>
+                    </div></div>
+                </div>
+                <div class="col">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Monthly Contributions</div>
+                        <strong class="fs-5">@CurrencyFormat.PhilippinePeso(Model.MonthlyContributions)</strong>
+                    </div></div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="mb-4">
+    <h2 class="h4 mb-2">Upcoming Activities &amp; Events</h2>
+    @if (Model.UpcomingSchedule.Count == 0)
+    {
+        <p class="text-muted">No upcoming activities or events.</p>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm table-hover align-middle"><thead><tr><th>Type</th><th>Name</th><th>Date</th><th>Location</th></tr></thead><tbody>
+        @foreach (var item in Model.UpcomingSchedule)
+        {
+            <tr><td>@item.Kind</td><td>@item.Title</td><td>@item.StartsAt.ToString("MMM d, yyyy h:mm tt")</td><td>@(item.Location ?? "—")</td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>
+
+@if (Model.Charts.Count > 0)
+{
+    <section class="mb-4" aria-labelledby="dashboard-trends-heading">
+        <h2 id="dashboard-trends-heading" class="h4 mb-3">Trends and Participation</h2>
+        <div class="row g-3">
+            @foreach (var chart in Model.Charts)
+            {
+                var progressClass = chart.ValueFormat switch
+                {
+                    "currency" => "bg-success",
+                    "percentage" => "bg-info",
+                    _ => "bg-primary"
+                };
+                <div class="col-12 col-xl-6">
+                    <section class="card h-100" aria-label="@chart.Title">
+                        <div class="card-body">
+                            <h3 class="h6 mb-3">@chart.Title</h3>
+                            @if (chart.Items.Count == 0)
+                            {
+                                <p class="text-muted mb-0">No data available for this chart.</p>
+                            }
+                            else
+                            {
+                                @foreach (var item in chart.Items)
+                                {
+                                    <div class="d-flex justify-content-between gap-3 small">
+                                        <span class="text-break">@item.Label</span>
+                                        <strong class="text-nowrap">@item.DisplayValue</strong>
+                                    </div>
+                                    <div class="progress mb-3" role="progressbar"
+                                         aria-label="@item.Label"
+                                         aria-valuenow="@item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                         aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar @progressClass"
+                                             style="width: @item.WidthPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </section>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (canManagePeople)
+{
+    <div class="dashboard-section-title">People and membership</div>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/Members/Index">
+                <span class="module-icon module-icon-purple">♙</span>
+                <span class="module-copy"><strong>Members</strong><small>Register members, update profiles, and manage member information.</small><b>Open members <span>→</span></b></span>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/Categories/Index">
+                <span class="module-icon module-icon-blue">▦</span>
+                <span class="module-copy"><strong>Categories</strong><small>Organize members into categories and maintain assignments.</small><b>Manage categories <span>→</span></b></span>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/Groups/Index">
+                <span class="module-icon module-icon-green">♧</span>
+                <span class="module-copy"><strong>Groups</strong><small>Create groups and connect members to the right teams.</small><b>Manage groups <span>→</span></b></span>
+            </a>
+        </div>
+    </div>
+}
+
+@if (User.IsInRole("Admin") || User.IsInRole("Management"))
+{
+    <div class="dashboard-section-title">Communication</div>
+}
+else
+{
+    <div class="dashboard-section-title">Public notices</div>
+}
+<div class="row g-3 mb-4">
+    @if (User.IsInRole("Admin") || User.IsInRole("Management"))
+    {
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/Announcements/Index">
+                <span class="module-icon module-icon-yellow">▤</span>
+                <span class="module-copy"><strong>Announcements</strong><small>Write, publish, and manage church notices.</small><b>Manage announcements <span>→</span></b></span>
+            </a>
+        </div>
+}
+    <div class="col-sm-6 col-xl-4">
+        <a class="module-card" asp-page="/Public/Announcements">
+            <span class="module-icon module-icon-blue">◉</span>
+            <span class="module-copy"><strong>Public notices</strong><small>View published announcements and information.</small><b>Read notices <span>→</span></b></span>
+        </a>
+    </div>
+</div>
+
+@if (canSeeFinance)
+{
+    <div class="dashboard-section-title">Finance</div>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/Contributions/Index">
+                <span class="module-icon module-icon-green">₱</span>
+                <span class="module-copy"><strong>Contributions</strong><small>Record contributions and review giving history.</small><b>View contributions <span>→</span></b></span>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/ContributionTypes/Index">
+                <span class="module-icon module-icon-purple">≡</span>
+                <span class="module-copy"><strong>Contribution types</strong><small>Manage the types used when recording contributions.</small><b>Manage types <span>→</span></b></span>
+            </a>
+        </div>
+    </div>
+}
+
+@if (User.IsInRole("Admin") || User.IsInRole("Membership Officer"))
+{
+    <div class="dashboard-section-title">Account management</div>
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/Account/Users">
+                <span class="module-icon module-icon-purple">♙</span>
+                <span class="module-copy"><strong>User accounts</strong><small>Create accounts, edit roles, and reset passwords.</small><b>Manage users <span>→</span></b></span>
+            </a>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+        <div class="col-sm-6 col-xl-4">
+            <a class="module-card" asp-page="/Audit/Index">
+                <span class="module-icon module-icon-blue">☷</span>
+                <span class="module-copy"><strong>Audit trail</strong><small>Review actions performed in the system.</small><b>View audit trail <span>→</span></b></span>
+            </a>
+        </div>
+        }
+    </div>
+}

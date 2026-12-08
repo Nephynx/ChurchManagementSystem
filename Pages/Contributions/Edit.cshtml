@@ -1,0 +1,104 @@
+
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.Contributions.EditModel
+
+@{
+    ViewData["Title"] = "Edit Contribution";
+}
+
+<partial name="_ContributionsNavigation" />
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h4 mb-1">Edit Contribution</h1>
+        <p class="text-muted mb-0">Receipt: @Model.ReceiptNumber</p>
+    </div>
+    <a asp-page="Index" class="btn btn-outline-secondary">Back to Contributions</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post">
+                <input type="hidden" asp-for="ContributionId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Member</label>
+                    <select asp-for="MemberId"
+                            asp-items="Model.Members"
+                            class="form-select">
+                        <option value="">-- Select Member --</option>
+                    </select>
+                    <span asp-validation-for="MemberId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contribution Type</label>
+                    <select asp-for="ContributionTypeId"
+                            asp-items="Model.ContributionTypes"
+                            class="form-select">
+                        <option value="">-- Select Type --</option>
+                    </select>
+                    <span asp-validation-for="ContributionTypeId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Amount" class="form-label">Amount (₱)</label>
+                    <input asp-for="Amount" type="number"
+                           step="0.01" min="0.01"
+                           class="form-control" />
+                    <span asp-validation-for="Amount"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ContributionDate" class="form-label">
+                        Contribution Date
+                    </label>
+                    <input asp-for="ContributionDate"
+                           type="datetime-local"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PaymentMethod" class="form-label">
+                        Payment Method
+                    </label>
+                    <select asp-for="PaymentMethod" class="form-select">
+                        <option value="Cash">Cash</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Check">Check</option>
+                        <option value="E-Wallet">E-Wallet</option>
+                        <option value="GCash">GCash</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ReceivedBy" class="form-label">
+                        Received By
+                    </label>
+                    <input asp-for="ReceivedBy" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label">Notes</label>
+                    <textarea asp-for="Notes"
+                              class="form-control"
+                              rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

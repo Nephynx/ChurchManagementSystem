@@ -1,0 +1,119 @@
+
+@page
+@model ChurchOrganizationSystem.Pages.Announcements.IndexModel
+
+@{
+    ViewData["Title"] = "Church Notices";
+}
+
+<partial name="_AnnouncementsNavigation" />
+
+@if (TempData["AnnouncementMessage"] is string message)
+{
+    var alertType = TempData["AnnouncementMessageType"] as string;
+    <div class="alert alert-@(alertType == "warning" ? "warning" : "success")">@message</div>
+}
+
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-7">
+                <label asp-for="Search" class="form-label">Search announcements</label>
+                <input asp-for="Search" class="form-control"
+                       placeholder="Search by title, content, or author" />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label asp-for="StatusFilter" class="form-label">Status</label>
+                <select asp-for="StatusFilter" class="form-select">
+                    <option value="All">All statuses</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Published">Published</option>
+                    <option value="Archived">Archived</option>
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    Apply
+                </button>
+                <a asp-page="/Announcements/Index"
+                   class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Announcements</h2>
+    <span class="badge rounded-pill bg-light text-dark border">
+        @Model.Announcements.Count @(Model.Announcements.Count == 1 ? "notice" : "notices")
+    </span>
+</div>
+
+@if (Model.Announcements.Count == 0)
+{
+    <div class="alert alert-info">
+        No notices match your search and status filters.
+    </div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var item in Model.Announcements)
+        {
+            <article class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <h3 class="h5 mb-0 text-break">@item.Title</h3>
+                                @if (item.Status == "Published")
+                                {
+                                    <span class="badge bg-success">Published</span>
+                                }
+                                else if (item.Status == "Archived")
+                                {
+                                    <span class="badge bg-secondary">Archived</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Draft</span>
+                                }
+                            </div>
+
+                            <p class="text-muted mb-3">
+                                @(item.Content.Length > 180
+                                    ? item.Content[..180] + "..."
+                                    : item.Content)
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3 small">
+                                <span><span class="text-muted">Author:</span> @(item.Author ?? "—")</span>
+                                <span>
+                                    <span class="text-muted">Publish:</span>
+                                    @(item.PublishDate?.ToString("MMM dd, yyyy h:mm tt") ?? "Not scheduled")
+                                </span>
+                                <span>
+                                    <span class="text-muted">Created:</span>
+                                    @item.CreatedAt.ToString("MMM dd, yyyy")
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 align-self-start flex-shrink-0">
+                            <a asp-page="/Announcements/Edit"
+                               asp-route-id="@item.AnnouncementId"
+                               class="btn btn-sm btn-outline-primary">
+                                Edit
+                            </a>
+                            <a asp-page="/Announcements/Delete"
+                               asp-route-id="@item.AnnouncementId"
+                               class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

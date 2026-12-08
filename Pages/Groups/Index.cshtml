@@ -1,0 +1,479 @@
+@page
+@model ChurchOrganizationSystem.Pages.Groups.IndexModel
+
+@{
+    ViewData["Title"] = Model.ViewMode switch
+    {
+        "add" => "Add Groups",
+        "manage" => "Manage Group Members",
+        _ => "View Groups"
+    };
+}
+
+@await Html.PartialAsync("/Pages/Shared/_GroupsNavigation.cshtml")
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (Model.ViewMode == "add")
+{
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Add New Group</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="CreateGroup"
+                  asp-route-view="add">
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="NewGroupName" class="form-label">
+                            Group Name *
+                        </label>
+                        <input asp-for="NewGroupName" class="form-control"
+                               maxlength="100" required />
+                        <span asp-validation-for="NewGroupName"
+                              class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="NewGroupDescription"
+                               class="form-label">Description</label>
+                        <input asp-for="NewGroupDescription"
+                               class="form-control" maxlength="255" />
+                        <span asp-validation-for="NewGroupDescription"
+                              class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="NewLeaderName" class="form-label">
+                            Group Leader
+                        </label>
+                        <select asp-for="NewLeaderName"
+                                asp-items="Model.MemberNames"
+                                class="form-select">
+                            <option value="">-- Select a member --</option>
+                        </select>
+                        <span asp-validation-for="NewLeaderName"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">
+                    Add Group
+                </button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.ViewMode == "view")
+{
+    @if (Model.Groups.Count == 0)
+    {
+        <div class="alert alert-info">
+            No groups have been created yet.
+            <a asp-page="/Groups/Index" asp-route-view="add">Add your first group</a>.
+        </div>
+    }
+    else if (Model.SelectedGroup is not null)
+    {
+        <section class="card group-picker-card mb-4"
+                 aria-labelledby="groupPickerHeading">
+            <div class="card-body">
+                <div class="group-section-kicker">GROUP DIRECTORY</div>
+                <label id="groupPickerHeading" for="groupId"
+                       class="form-label">Select a group</label>
+                <form method="get" asp-page="/Groups/Index">
+                    <input type="hidden" name="view" value="view" />
+                    <select id="groupId" name="groupId" class="form-select"
+                            aria-label="Select a group"
+                            onchange="this.form.submit()">
+                        @foreach (var group in Model.Groups)
+                        {
+                            <option value="@group.GroupId"
+                                    selected="@(group.GroupId == Model.SelectedGroupId)">
+                                @group.GroupName
+                            </option>
+                        }
+                    </select>
+                </form>
+            </div>
+        </section>
+
+        <section class="card group-overview-card mb-4"
+                 aria-labelledby="groupOverviewHeading">
+            <div class="card-header group-overview-header">
+                <div>
+                    <div class="group-section-kicker">GROUP OVERVIEW</div>
+                    <h2 id="groupOverviewHeading" class="h4 mb-0">
+                        @Model.SelectedGroup.GroupName
+                    </h2>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-page="/Groups/Index" asp-route-view="manage"
+                       asp-route-groupId="@Model.SelectedGroup.GroupId"
+                       class="btn btn-primary">Manage Group Members</a>
+                    <a asp-page="/Groups/Edit"
+                       asp-route-id="@Model.SelectedGroup.GroupId"
+                       class="btn btn-outline-secondary">Edit</a>
+                    <a asp-page="/Groups/Delete"
+                       asp-route-id="@Model.SelectedGroup.GroupId"
+                       class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="group-info-label">Group leader</div>
+                        <div class="fw-semibold">
+                            @(string.IsNullOrWhiteSpace(Model.SelectedGroup.LeaderName)
+                                ? "Not assigned"
+                                : Model.SelectedGroup.LeaderName)
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="group-info-label">Assigned members</div>
+                        <div class="fw-semibold">@Model.AssignedCount</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="group-info-label">Group ID</div>
+                        <div class="fw-semibold">@Model.SelectedGroup.GroupId</div>
+                    </div>
+                    <div class="col-12 group-description">
+                        <div class="group-info-label">Description</div>
+                        <div>
+                            @(string.IsNullOrWhiteSpace(Model.SelectedGroup.Description)
+                                ? "No description provided."
+                                : Model.SelectedGroup.Description)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="currentMembersHeading">
+            <div class="card-header">
+                <h2 id="currentMembersHeading" class="h5 mb-0">
+                    Current members
+                </h2>
+            </div>
+            @if (Model.AssignedCount == 0)
+            {
+                <div class="card-body text-muted">
+                    No members are currently assigned to this group.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Membership Number</th>
+                                <th scope="col">Member Name</th>
+                                <th scope="col">Contact Number</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in Model.Members.Where(member => member.IsAssigned))
+                            {
+                                <tr>
+                                    <td>@member.MembershipNumber</td>
+                                    <td>@member.FirstName @member.LastName</td>
+                                    <td>@(member.ContactNumber ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+}
+
+@if (Model.ViewMode == "manage")
+{
+    @if (Model.Groups.Count == 0)
+    {
+        <div class="alert alert-info">
+            No groups have been created yet.
+            <a asp-page="/Groups/Index" asp-route-view="add">Add your first group</a>.
+        </div>
+    }
+    else if (Model.SelectedGroup is not null)
+    {
+        <section class="card group-picker-card mb-4"
+                 aria-labelledby="manageGroupHeading">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between
+                            align-items-center gap-3">
+                    <div>
+                        <div class="group-section-kicker">GROUP MEMBERSHIP</div>
+                        <h2 id="manageGroupHeading" class="h5 mb-1">
+                            @Model.SelectedGroup.GroupName
+                        </h2>
+                        <p class="text-muted small mb-0">
+                            Group leader:
+                            @(string.IsNullOrWhiteSpace(Model.SelectedGroup.LeaderName)
+                                ? "Not assigned"
+                                : Model.SelectedGroup.LeaderName)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card member-assignment-card"
+                 aria-labelledby="memberAssignmentHeading">
+            <div class="card-header member-assignment-header">
+                <div>
+                    <h2 id="memberAssignmentHeading" class="h5 mb-1">
+                        Manage members: @Model.SelectedGroup.GroupName
+                    </h2>
+                    <p class="text-muted small mb-0">
+                        Move members between the group and the available list, then save.
+                    </p>
+                </div>
+                <div class="assignment-summary" aria-live="polite">
+                    <span class="assignment-summary-label">Added</span>
+                    <strong id="assignedCount">@Model.AssignedCount</strong>
+                    <span class="text-muted">of @Model.Members.Count</span>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.Members.Count == 0)
+                {
+                    <div class="alert alert-info mb-0">
+                        No members are registered yet. Register members before assigning them to this group.
+                    </div>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="SaveAssignments"
+                          asp-route-view="manage"
+                          asp-route-groupId="@Model.SelectedGroup.GroupId">
+                        <div class="member-tools member-tools-search-only mb-3">
+                            <div class="member-tools-search">
+                                <label for="memberSearch" class="form-label">
+                                    Find a member
+                                </label>
+                                <input id="memberSearch" type="search"
+                                       class="form-control"
+                                       placeholder="Search name, membership number, or contact" />
+                            </div>
+                        </div>
+
+                        <div class="row g-3 member-pools">
+                            <div class="col-lg-6">
+                                <section class="member-pool"
+                                         aria-labelledby="assignedMembersHeading">
+                                    <header class="member-pool-header">
+                                        <div>
+                                            <h3 id="assignedMembersHeading"
+                                                class="h6 mb-1">Added members</h3>
+                                            <p class="small text-muted mb-0">
+                                                Currently in this group. Uncheck to remove.
+                                            </p>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span id="assignedPoolCount"
+                                                  class="badge bg-success-subtle text-success-emphasis">
+                                                @Model.AssignedCount
+                                            </span>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    id="removeVisible">
+                                                Remove shown
+                                            </button>
+                                        </div>
+                                    </header>
+                                    <div id="assignedMemberList"
+                                         class="member-pool-list">
+                                        <div id="assignedEmpty"
+                                             class="member-pool-empty d-none">
+                                            No added members match the search.
+                                        </div>
+                                        @foreach (var member in Model.Members.Where(member => member.IsAssigned))
+                                        {
+                                            <label class="member-choice-row member-row"
+                                                   data-search="@($"{member.FirstName} {member.LastName} {member.MembershipNumber} {member.ContactNumber}")">
+                                                <input type="checkbox"
+                                                       class="form-check-input member-checkbox"
+                                                       name="SelectedMemberIds"
+                                                       value="@member.MemberId"
+                                                       checked
+                                                       aria-label="Keep @member.FirstName @member.LastName in this group" />
+                                                <span class="member-choice-details">
+                                                    <strong>@member.FirstName @member.LastName</strong>
+                                                    <small>Membership #@member.MembershipNumber</small>
+                                                    @if (!string.IsNullOrWhiteSpace(member.ContactNumber))
+                                                    {
+                                                        <small>@member.ContactNumber</small>
+                                                    }
+                                                </span>
+                                            </label>
+                                        }
+                                    </div>
+                                </section>
+                            </div>
+                            <div class="col-lg-6">
+                                <section class="member-pool"
+                                         aria-labelledby="availableMembersHeading">
+                                    <header class="member-pool-header">
+                                        <div>
+                                            <h3 id="availableMembersHeading"
+                                                class="h6 mb-1">Available to add</h3>
+                                            <p class="small text-muted mb-0">
+                                                Not assigned to this group. Check to add.
+                                            </p>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span id="availablePoolCount"
+                                                  class="badge bg-light text-secondary">
+                                                @(Model.Members.Count - Model.AssignedCount)
+                                            </span>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    id="addVisible">
+                                                Add shown
+                                            </button>
+                                        </div>
+                                    </header>
+                                    <div id="availableMemberList"
+                                         class="member-pool-list">
+                                        <div id="availableEmpty"
+                                             class="member-pool-empty d-none">
+                                            No available members match the search.
+                                        </div>
+                                        @foreach (var member in Model.Members.Where(member => !member.IsAssigned))
+                                        {
+                                            <label class="member-choice-row member-row"
+                                                   data-search="@($"{member.FirstName} {member.LastName} {member.MembershipNumber} {member.ContactNumber}")">
+                                                <input type="checkbox"
+                                                       class="form-check-input member-checkbox"
+                                                       name="SelectedMemberIds"
+                                                       value="@member.MemberId"
+                                                       aria-label="Add @member.FirstName @member.LastName to this group" />
+                                                <span class="member-choice-details">
+                                                    <strong>@member.FirstName @member.LastName</strong>
+                                                    <small>Membership #@member.MembershipNumber</small>
+                                                    @if (!string.IsNullOrWhiteSpace(member.ContactNumber))
+                                                    {
+                                                        <small>@member.ContactNumber</small>
+                                                    }
+                                                </span>
+                                            </label>
+                                        }
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+
+                        <div class="member-assignment-footer mt-3">
+                            <span class="small text-muted">
+                                Changes are applied only after saving.
+                            </span>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-page="/Groups/Index" asp-route-view="manage"
+                                   asp-route-groupId="@Model.SelectedGroup.GroupId"
+                                   class="btn btn-outline-secondary">
+                                    Discard changes
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    Save membership changes
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+}
+
+@section Scripts {
+    @if (Model.ViewMode == "add")
+    {
+        <partial name="_ValidationScriptsPartial" />
+    }
+
+    @if (Model.ViewMode == "manage" && Model.SelectedGroup is not null
+         && Model.Members.Count > 0)
+    {
+        <script>
+            const searchBox = document.getElementById("memberSearch");
+            const assignedList = document.getElementById("assignedMemberList");
+            const availableList = document.getElementById("availableMemberList");
+            const assignedEmpty = document.getElementById("assignedEmpty");
+            const availableEmpty = document.getElementById("availableEmpty");
+            const assignedCount = document.getElementById("assignedCount");
+            const assignedPoolCount =
+                document.getElementById("assignedPoolCount");
+            const availablePoolCount =
+                document.getElementById("availablePoolCount");
+            const rows = Array.from(document.querySelectorAll(".member-row"));
+            const checkboxes = Array.from(
+                document.querySelectorAll(".member-checkbox"));
+
+            function updateMemberPools() {
+                const query = searchBox.value.toLowerCase().trim();
+                let visibleAssigned = 0;
+                let visibleAvailable = 0;
+
+                rows.forEach(row => {
+                    const checkbox = row.querySelector(".member-checkbox");
+                    const targetList =
+                        checkbox.checked ? assignedList : availableList;
+                    if (row.parentElement !== targetList) {
+                        targetList.appendChild(row);
+                    }
+
+                    const matchesSearch =
+                        (row.dataset.search || "").toLowerCase().includes(query);
+                    row.style.display = matchesSearch ? "" : "none";
+                    if (matchesSearch && checkbox.checked) {
+                        visibleAssigned++;
+                    } else if (matchesSearch) {
+                        visibleAvailable++;
+                    }
+                });
+
+                const totalAssigned =
+                    checkboxes.filter(checkbox => checkbox.checked).length;
+                const totalAvailable = checkboxes.length - totalAssigned;
+                assignedCount.textContent = totalAssigned;
+                assignedPoolCount.textContent = totalAssigned;
+                availablePoolCount.textContent = totalAvailable;
+                assignedEmpty.classList.toggle(
+                    "d-none", visibleAssigned !== 0);
+                availableEmpty.classList.toggle(
+                    "d-none", visibleAvailable !== 0);
+            }
+
+            searchBox.addEventListener("input", updateMemberPools);
+            checkboxes.forEach(checkbox =>
+                checkbox.addEventListener("change", updateMemberPools));
+
+            document.getElementById("addVisible").addEventListener("click", () => {
+                rows.forEach(row => {
+                    if (row.parentElement === availableList
+                        && row.style.display !== "none") {
+                        row.querySelector(".member-checkbox").checked = true;
+                    }
+                });
+                updateMemberPools();
+            });
+
+            document.getElementById("removeVisible").addEventListener("click", () => {
+                rows.forEach(row => {
+                    if (row.parentElement === assignedList
+                        && row.style.display !== "none") {
+                        row.querySelector(".member-checkbox").checked = false;
+                    }
+                });
+                updateMemberPools();
+            });
+        </script>
+    }
+}

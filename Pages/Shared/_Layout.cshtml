@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Church Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(User.Identity?.IsAuthenticated == true ? "app-body" : "auth-body")">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <a class="sidebar-brand" asp-page="/Index">
+                <span class="brand-mark">C</span>
+                <span class="brand-copy">
+                    <strong>Project CMS</strong>
+                    <small>Church Management System</small>
+                </span>
+            </a>
+
+            <div class="sidebar-section-label">WORKSPACE</div>
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a class="sidebar-link @(Context.Request.Path == "/" ? "active" : "")" asp-page="/Index"><span class="nav-symbol">⌂</span><span>Dashboard</span></a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Membership Officer"))
+                {
+                    <div class="sidebar-section-label">PEOPLE</div>
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Members") || Context.Request.Path.StartsWithSegments("/MemberTypes") ? "active" : "")" asp-page="/Members/Index"><span class="nav-symbol">♙</span><span>Members</span></a>
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Categories") ? "active" : "")" asp-page="/Categories/Index"><span class="nav-symbol">▦</span><span>Categories</span></a>
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Groups") ? "active" : "")" asp-page="/Groups/Index"><span class="nav-symbol">♧</span><span>Groups</span></a>
+
+                }
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Activity Coordinator") || User.IsInRole("Attendance Officer"))
+                {
+                    <div class="sidebar-section-label">ACTIVITIES</div>
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Activities") || Context.Request.Path.StartsWithSegments("/ActivityTypes") ? "active" : "")" asp-page="/Activities/Index"><span class="nav-symbol">◷</span><span>Activities</span></a>
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("Event Coordinator") || User.IsInRole("Management"))
+                {
+                    <div class="sidebar-section-label">EVENTS</div>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Event Coordinator"))
+                    {
+                        <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Events") ? "active" : "")" asp-page="/Events/Index"><span class="nav-symbol">▣</span><span>Events</span></a>
+                    }
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("Management"))
+                {
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Announcements") ? "active" : "")" asp-page="/Announcements/Index"><span class="nav-symbol">▤</span><span>Announcements</span></a>
+                }
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Finance Officer"))
+                {
+                    <div class="sidebar-section-label">FINANCE</div>
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Contributions") || Context.Request.Path.StartsWithSegments("/ContributionTypes") ? "active" : "")" asp-page="/Contributions/Index"><span class="nav-symbol">₱</span><span>Contributions</span></a>
+                }
+
+                <div class="sidebar-section-label">@(User.IsInRole("Admin") || User.IsInRole("Finance Officer") || User.IsInRole("Management") || User.IsInRole("Activity Coordinator") || User.IsInRole("Attendance Officer") || User.IsInRole("Event Coordinator") || User.IsInRole("Membership Officer") ? "INSIGHTS" : "NOTICES")</div>
+                @if (User.IsInRole("Admin") || User.IsInRole("Finance Officer") || User.IsInRole("Management")
+                    || User.IsInRole("Activity Coordinator") || User.IsInRole("Attendance Officer")
+                    || User.IsInRole("Event Coordinator") || User.IsInRole("Membership Officer"))
+                {
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Reports") ? "active" : "")" asp-page="/Reports/Index"><span class="nav-symbol">▥</span><span>Reports</span></a>
+                }
+                <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Public") ? "active" : "")" asp-page="/Public/Announcements"><span class="nav-symbol">◉</span><span>Public Notices</span></a>
+                <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Notifications") ? "active" : "")" asp-page="/Notifications/Index"><span class="nav-symbol">✉</span><span>Notifications</span></a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Membership Officer"))
+                {
+                    <div class="sidebar-section-label">ACCOUNT MANAGEMENT</div>
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Account/Users") ? "active" : "")" asp-page="/Account/Users"><span class="nav-symbol">♙</span><span>User Accounts</span></a>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="sidebar-section-label">ADMINISTRATION</div>
+                    <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Audit") ? "active" : "")" asp-page="/Audit/Index"><span class="nav-symbol">☷</span><span>Audit Trail</span></a>
+                }
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-user">
+                    <div class="user-avatar">@((User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "U").Substring(0, 1).ToUpper())</div>
+                    <div class="user-details">
+                        <strong>@User.FindFirst("FullName")?.Value</strong>
+                        <small>@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</small>
+                    </div>
+                </div>
+                <a class="sidebar-logout" asp-page="/Account/ChangePassword">Change password</a>
+                <form method="post" asp-page="/Account/Logout">
+                    <button type="submit" class="sidebar-logout"><span>↪</span> Sign out</button>
+                </form>
+            </div>
+        </aside>
+
+        <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Close navigation"></button>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="mobile-menu-button" type="button" data-sidebar-toggle aria-label="Open navigation">☰</button>
+                <div class="topbar-heading">
+                    <span class="topbar-eyebrow">CHURCH MANAGEMENT SYSTEM</span>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+                <div class="topbar-right">
+                    <span class="topbar-date">Management Portal</span>
+                    <span class="topbar-avatar">@((User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "U").Substring(0, 1).ToUpper())</span>
+                </div>
+            </header>
+            <main class="page-content" role="main">
+                @RenderBody()
+            </main>
+            <footer class="app-footer">&copy; 2026 Church Management System - Software Engineering Project <span>•</span> Making management simpler</footer>
+        </div>
+    </div>
+}
+else
+{
+    <main class="auth-layout" role="main">
+        @RenderBody()
+    </main>
+    <footer class="auth-footer">&copy; 2026 Church Management System - Software Engineering Project</footer>
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

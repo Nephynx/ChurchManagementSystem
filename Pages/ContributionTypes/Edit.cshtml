@@ -1,0 +1,35 @@
+@page "{id:int}"
+@model ChurchOrganizationSystem.Pages.ContributionTypes.EditModel
+
+@{
+    ViewData["Title"] = "Edit Contribution Type";
+}
+
+<partial name="_ContributionsNavigation" />
+
+<h2>Edit Contribution Type</h2>
+<p class="text-muted">Update the name or description.</p>
+
+<form method="post" asp-route-id="@Model.ContributionTypeId">
+    <input type="hidden" asp-for="ContributionTypeId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="TypeName" class="form-label">Type name</label>
+        <input asp-for="TypeName" class="form-control" maxlength="100" required />
+        <span asp-validation-for="TypeName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" maxlength="255" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

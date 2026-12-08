@@ -1,0 +1,48 @@
+@page
+@model ChurchOrganizationSystem.Pages.Account.SetupAdminModel
+@{
+    ViewData["Title"] = "Initial Administrator Setup";
+}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-7 col-xl-6">
+        <div class="card shadow-sm mt-5">
+            <div class="card-body p-4">
+                <h2>Initial Administrator Setup</h2>
+                <p class="text-muted">Create the first administrator account. This page becomes unavailable after an account exists.</p>
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label">Full name</label>
+                        <input asp-for="FullName" class="form-control" required />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Username" class="form-label"></label>
+                        <input asp-for="Username" class="form-control" required />
+                        <span asp-validation-for="Username" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <div class="password-field">
+                            <input asp-for="Password" id="setupAdminPassword" type="password" autocomplete="new-password" class="form-control" required />
+                            <button class="password-toggle" type="button" data-toggle-password="#setupAdminPassword" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label">Confirm password</label>
+                        <div class="password-field">
+                            <input asp-for="ConfirmPassword" id="setupAdminConfirmPassword" type="password" autocomplete="new-password" class="form-control" required />
+                            <button class="password-toggle" type="button" data-toggle-password="#setupAdminConfirmPassword" aria-label="Show password" aria-pressed="false">Show</button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Create Administrator</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
